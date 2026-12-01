@@ -163,6 +163,7 @@ a.sm-entry-item:hover { border-color: var(--color-fg-muted); }
       <button type="button" data-go="tiktok">TikTok</button>
       <button type="button" data-go="konten">Performa Konten</button>
     </div>
+    <a class="sm-entry-item" href="https://lit-digital-dashboard.vercel.app/ads.html" target="_blank" rel="noopener noreferrer"><span class="sm-en">Advertising Performance ↗</span><span class="sm-ed">Meta Ads · Google Ads · konten iklan</span></a>
   </nav>
   <div class="sm-side-foot sm-credit">Developed by DDigital</div>
 </aside>
@@ -1284,8 +1285,9 @@ if (startPlace && startPlace.closest('.sm-main')) setTimeout(() => startPlace.sc
   /* Versi Vercel/GitHub: menu GBP & GSC membuka halaman di situs yang sama, dan waktu update data ditampilkan. */
   (function () {
     document.querySelectorAll('.sm-entry a.sm-entry-item').forEach(function (a) {
-      var page = a.href.split('#')[1] || 'gbp';
-      a.href = 'index.html#' + page;
+      var raw = a.getAttribute('href') || '';
+      if (raw.indexOf('#') < 0) { a.href = raw.replace(/^https:\/\/lit-digital-dashboard\.vercel\.app\//, ''); }
+      else { a.href = 'index.html#' + (raw.split('#')[1] || 'gbp'); }
       a.removeAttribute('target');
       var en = a.querySelector('.sm-en');
       if (en) en.textContent = en.textContent.replace(' ↗', '');

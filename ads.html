@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <title>LIT Group · Advertising Performance</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <div id="dash-root">
+<style>
+.sm { font-family: var(--font-anthropic-sans); color: var(--color-fg); position: relative; }
+#dash-root { --dash-gutter: 0; }
+.sm-shell { display: flex; align-items: flex-start; min-height: 100vh; }
+.sm-side { position: sticky; top: 0; flex: 0 0 248px; width: 248px; max-height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--cds-gap-md); background: var(--color-panel); border-right: 1px solid var(--color-border-line); padding: var(--cds-pad-lg) var(--cds-pad-md); align-self: stretch; }
+.sm-side-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--cds-gap-sm); }
+.sm-side-title { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); }
+.sm-credit { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px; }
+.sm-side-foot { margin-top: auto; }
+.sm-entry { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.sm-entry-item { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+a.sm-entry-item:hover { border-color: var(--color-fg-muted); }
+.sm-entry-item .sm-en { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+.sm-entry-item .sm-ed { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sm-entry-item.is-active { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.sm-entry-item.is-active .sm-ed { color: inherit; opacity: .75; }
+.sm-subnav { display: flex; flex-direction: column; gap: 2px; padding-left: var(--cds-pad-sm); border-left: 2px solid var(--color-border-line); margin-left: var(--cds-pad-sm); }
+.sm-subnav button { font: inherit; font-size: var(--cds-font-size-caption); text-align: left; background: transparent; color: var(--color-fg-muted); border: 0; border-radius: var(--cds-radius); padding: 8px var(--cds-pad-sm); cursor: pointer; min-height: 36px; }
+.sm-subnav button:hover { color: var(--color-fg); background: var(--color-bg); }
+.sm-iconbtn { font: inherit; font-size: 15px; line-height: 1; width: 36px; height: 36px; flex: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; background: var(--color-bg); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 0; }
+.sm-iconbtn:hover { border-color: var(--color-fg-muted); }
+.sm-menubtn, .sm-railbtn, .sm-openbtn { display: none; }
+.sm-main { flex: 1 1 auto; min-width: 0; padding: clamp(12px, 3vw, 32px); }
+.sm-main > .sm-inner { max-width: 1440px; margin-inline: auto; }
+.sm-herorow { display: flex; align-items: center; gap: var(--cds-gap-sm); }
+.sm-shell.is-collapsed .sm-side { flex-basis: 56px; width: 56px; padding-inline: 10px; overflow: hidden; }
+.sm-shell.is-collapsed .sm-side > :not(.sm-railbtn) { display: none; }
+.sm-shell.is-collapsed .sm-railbtn { display: inline-flex; }
+.sm-info { font: inherit; font-size: 10px; font-weight: 600; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg-muted); cursor: pointer; padding: 0; margin-left: 6px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; line-height: 1; }
+.sm-info:hover, .sm-info[aria-expanded="true"] { color: var(--color-bg); background: var(--color-fg); border-color: var(--color-fg); }
+.sm-pop { position: absolute; z-index: 20; width: min(320px, calc(100% - 16px)); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.55; color: var(--color-fg); white-space: pre-line; }
+.sm-pop[hidden] { display: none; }
+@media (max-width: 900px) {
+  .sm-shell { flex-direction: column; align-items: stretch; }
+  .sm-side { position: static; width: auto; flex: none; max-height: none; border-right: 0; border-bottom: 1px solid var(--color-border-line); padding: var(--cds-pad-md); gap: var(--cds-gap-sm); }
+  .sm-side-head { align-items: center; }
+  .sm-menubtn { display: inline-flex; }
+  .sm-collapse, .sm-railbtn { display: none !important; }
+  .sm-shell .sm-side > .sm-entry, .sm-shell .sm-side > .sm-side-foot { display: none; }
+  .sm-shell.is-open .sm-side > .sm-entry { display: flex; }
+  .sm-shell.is-open .sm-side > .sm-side-foot { display: block; }
+  .sm-shell.is-collapsed .sm-side { width: auto; flex-basis: auto; padding: var(--cds-pad-md); }
+  .sm-shell.is-collapsed .sm-side > .sm-side-head { display: flex; }
+}
+@media (max-width: 640px) {
+  .sm-title { font-size: var(--cds-font-size-heading); }
+  .sm-card { padding: var(--cds-pad-md); }
+  .sm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+  .sm-kpi-val { font-size: var(--cds-font-size-heading); }
+  .sm-def { display: none; }
+  .sm-filters { padding: var(--cds-pad-sm); }
+  .sm-f { flex: 1 1 calc(50% - var(--cds-gap-sm)); min-width: 0; }
+  .sm-f select, .sm-f input { width: 100%; min-height: 40px; }
+  .sm-export { flex: 1 1 100%; }
+  .sm-reset { flex: 1 1 100%; }
+  .sm-btn { min-height: 40px; }
+  .sm-tabs > * { flex: 1 1 100%; }
+  .sm-ctl .sm-btn, .sm-ctl select { flex: 1 1 0; }
+  .sm-table .sm-hn { display: none; }
+  .sm-gallery { grid-template-columns: 1fr; }
+  .sm-cap { min-width: 12rem; }
+}
+.sm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.sm-take { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; }
+.sm b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.sm-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: flex-end; margin: var(--cds-gap-lg) 0 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.sm-f { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sm-f select, .sm-f input, .sm-btn, .sm-search { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; }
+.sm-btn { cursor: pointer; }
+.sm-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.sm-f input[type="date"] { color-scheme: light; cursor: pointer; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sm-f input[type="date"] { color-scheme: dark; } }
+:root[data-theme="dark"] .sm-f input[type="date"] { color-scheme: dark; }
+.sm-f input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 1; width: 18px; height: 18px; background: var(--color-fg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / 18px 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / 18px 18px no-repeat; }
+.sm-export { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.sm-export:disabled { opacity: .6; cursor: progress; }
+.sm-section { margin-top: var(--cds-gap-xl); }
+.sm-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.sm-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 4px; }
+.sm-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.sm-sub { color: var(--color-fg-muted); font-weight: 400; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-md); }
+.sm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.sm-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sm-kpi-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 4px 0 2px; min-height: 1.3em; }
+.sm-kpi-chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; min-height: 1.3em; color: var(--color-fg-muted); }
+.sm-def { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 6px; }
+.sm-up { color: var(--color-ok); }
+.sm-down { color: var(--color-bad); }
+.sm-flat { color: var(--color-fg-muted); }
+.sm-tablewrap { max-height: 34rem; overflow: auto; }
+.sm-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.sm-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; z-index: 1; }
+.sm-table th button:not(.sm-info) { all: unset; cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.sm-table th[aria-sort="ascending"] button::after { content: " ▲"; }
+.sm-table th[aria-sort="descending"] button::after { content: " ▼"; }
+.sm-table td, .sm-table th { padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; vertical-align: top; }
+.sm-table .num { text-align: right; }
+.sm-cap { white-space: normal !important; min-width: 16rem; max-width: 26rem; }
+.sm-cap span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sm-click tbody tr[data-key] { cursor: pointer; }
+.sm-table tr.sm-sel td { font-weight: var(--cds-font-weight-medium); }
+.sm-table tr.sm-sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg); }
+.sm-link { color: var(--color-fg); }
+.sm-chart { position: relative; min-height: 220px; }
+.sm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.sm-tip-d { color: var(--cds-text-secondary); }
+.sm-tick { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sm-gridline { stroke: var(--cds-chart-grid); stroke-width: 1; }
+.sm-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); align-items: center; margin-bottom: var(--cds-gap-sm); }
+.sm-search { flex: 1; min-width: 10rem; }
+.sm-fail { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); min-height: inherit; }
+.sm-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+.sm-empty { padding: var(--cds-pad-lg) 0; text-align: center; }
+.sm-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--cds-gap-md); }
+.sm-post { display: flex; flex-direction: column; gap: var(--cds-gap-xs); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.sm-post-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); }
+.sm-post-acc { font-weight: var(--cds-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-badge { font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 1px 8px; color: var(--color-fg-muted); white-space: nowrap; }
+.sm-post-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sm-post-cap { font-size: var(--cds-font-size-caption); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; min-height: 5.6em; white-space: pre-line; }
+.sm-post-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; border-top: 1px solid var(--color-border-line); padding-top: 8px; }
+.sm-stat-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sm-stat-v { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+.sm-post-link { margin-top: auto; padding-top: 6px; font-size: var(--cds-font-size-caption); }
+.sm-more { margin-top: var(--cds-gap-md); }
+.sm-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); align-items: center; }
+.sm-ctl-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-right: 2px; }
+.sm-ctl select { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+[data-dash-source-state=empty] { color: transparent; }
+
+/* ---------- Advertising Performance ---------- */
+.ad-objgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--cds-gap-md); }
+.ad-obj { display: flex; flex-direction: column; gap: 10px; }
+.ad-objhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ad-objstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ad-strong { font-weight: var(--cds-font-weight-medium); }
+.ad-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ad-sl { font-size: 11px; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .02em; }
+.ad-sv { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.ad-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); white-space: nowrap; border: 1px solid currentColor; }
+.ad-badge.is-on { color: var(--color-ok); }
+.ad-badge.is-off { color: var(--color-fg-muted); }
+.sm-table td.ad-wrap { white-space: normal; min-width: 16rem; max-width: 30rem; }
+.ad-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--cds-gap-md); }
+.ad-card { display: flex; flex-direction: column; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.ad-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px 6px; }
+.ad-av { width: 34px; height: 34px; border-radius: 50%; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: 0 0 auto; }
+.ad-who { flex: 1 1 auto; min-width: 0; }
+.ad-who .ad-sub, .ad-camp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-camp { padding: 0 14px 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ad-media { aspect-ratio: 1 / 1; background: var(--color-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; border-block: 1px solid var(--color-border-line); }
+.ad-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-ph { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ad-body { padding: 10px 14px 0; font-size: var(--cds-font-size-caption); line-height: 1.45; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-foot { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-top: auto; }
+.ad-head { flex: 1 1 auto; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.ad-cta { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; background: var(--color-bg); border: 1px solid var(--color-border-line); font-size: 12px; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.ad-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 10px 14px 14px; border-top: 1px solid var(--color-border-line); }
+#google .sm-card { margin-top: var(--cds-gap-md); }
+</style>
+<div class="sm">
+<div class="sm-shell" id="shell">
+<aside class="sm-side" id="menu" aria-label="Menu dashboard">
+  <button type="button" class="sm-iconbtn sm-railbtn" aria-label="Tampilkan menu" title="Tampilkan menu">☰</button>
+  <div class="sm-side-head">
+    <div><div class="sm-side-title">LIT Group</div><div class="sm-credit">Digital Performance</div></div>
+    <button type="button" class="sm-iconbtn sm-menubtn" aria-label="Buka menu" aria-expanded="false" aria-controls="side-nav">☰</button>
+    <button type="button" class="sm-iconbtn sm-collapse" aria-label="Sembunyikan menu" title="Sembunyikan menu (tampil full)">«</button>
+  </div>
+  <nav class="sm-entry" id="side-nav" aria-label="Pilih dashboard">
+    <a class="sm-entry-item" href="index.html#gbp"><span class="sm-en">Google Business Profile</span><span class="sm-ed">Cabang · traffic · rating · review</span></a>
+    <a class="sm-entry-item" href="index.html#gsc"><span class="sm-en">Google Search Console</span><span class="sm-ed">Website · klik · keyword · audit</span></a>
+    <a class="sm-entry-item" href="social.html"><span class="sm-en">Social Media Performance</span><span class="sm-ed">Instagram · TikTok · konten</span></a>
+    <div class="sm-entry-item is-active" aria-current="page"><span class="sm-en">Advertising Performance</span><span class="sm-ed">Meta Ads · Google Ads · konten iklan</span></div>
+    <div class="sm-subnav" aria-label="Bagian halaman">
+      <button type="button" data-go="meta">Ringkasan Meta Ads</button>
+      <button type="button" data-go="akun">Akun Iklan</button>
+      <button type="button" data-go="campaign">Performa Campaign</button>
+      <button type="button" data-go="konten">Konten Iklan</button>
+      <button type="button" data-go="google">Google Ads</button>
+    </div>
+  </nav>
+  <div class="sm-side-foot sm-credit">Developed by DDigital</div>
+</aside>
+<div class="sm-main"><div class="sm-inner">
+  <header id="header">
+    <h1 class="sm-title">LIT Group · Advertising Performance</h1>
+    <div class="sm-credit" id="ad-updated"></div>
+    <p class="sm-take" id="takeaway"></p>
+  </header>
+
+  <div class="sm-filters" id="filter">
+    <label class="sm-f">Platform
+      <select class="ad-plat" aria-label="Platform iklan">
+        <option value="all">Semua platform</option>
+        <option value="meta">Meta Ads</option>
+        <option value="google">Google Ads</option>
+      </select>
+    </label>
+    <label class="sm-f">Brand
+      <select class="ad-brand" aria-label="Brand">
+        <option value="all">Semua brand</option>
+        <option value="Ever">Ever</option>
+        <option value="Ruhee">Ruhee</option>
+        <option value="Lavere">Lavere</option>
+      </select>
+    </label>
+    <label class="sm-f">Akun iklan
+      <select class="ad-acc" aria-label="Akun iklan"><option value="all">Semua akun iklan</option></select>
+    </label>
+    <label class="sm-f">Status
+      <select class="ad-status" aria-label="Status">
+        <option value="all">Semua status</option>
+        <option value="on">Aktif</option>
+        <option value="off">Tidak aktif</option>
+      </select>
+    </label>
+    <label class="sm-f">Tanggal mulai
+      <input class="ad-start" type="date" min="2020-01-01" max="2099-12-31" aria-label="Tanggal mulai">
+    </label>
+    <label class="sm-f">Tanggal akhir
+      <input class="ad-end" type="date" min="2020-01-01" max="2099-12-31" aria-label="Tanggal akhir">
+    </label>
+    <button type="button" class="sm-btn sm-reset">Reset Filter</button>
+    <button type="button" class="sm-btn sm-export" title="Unduh data sesuai filter dalam format Excel (.xlsx)">Export Excel</button>
+  </div>
+
+  <section class="sm-section" id="meta">
+    <h2 class="sm-h2">Meta Ads<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Iklan Facebook &amp; Instagram dari akun iklan LIT GROUP EVER, RUHEE, dan LAVERE. Angka adalah total harian pada periode terpilih, dibandingkan dengan periode sebelumnya yang memiliki durasi sama. Status mengikuti status campaign saat ini di Meta Ads Manager.">!</button> <span class="sm-sub ad-scope"></span></h2>
+    <p class="sm-note">Total metrik pada periode terpilih beserta perubahan terhadap periode sebelumnya.</p>
+    <div class="sm-grid" id="meta-kpi"></div>
+
+    <div class="sm-section" id="akun">
+      <h2 class="sm-h2">Ringkasan per Akun Iklan<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Satu baris per akun iklan Meta. Status campaign menghitung campaign yang tayang pada periode terpilih: aktif atau sedang dijeda. Pilih baris untuk memfilter seluruh halaman ke akun tersebut.">!</button></h2>
+      <p class="sm-note">Pilih baris untuk melihat campaign dan konten iklan akun tersebut.</p>
+      <div class="sm-card"><div class="sm-tablewrap"><table class="sm-table sm-click" id="tbl-akun"></table></div></div>
+    </div>
+
+    <div class="sm-section" id="objective">
+      <h2 class="sm-h2">Performa per Objective<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Campaign dikelompokkan berdasarkan objective yang dipasang di Meta Ads Manager: Traffic, Engagement, Leads, Sales, dan Awareness.">!</button></h2>
+      <div class="ad-objgrid" id="obj"></div>
+    </div>
+
+    <div class="sm-section" id="campaign">
+      <h2 class="sm-h2">Performa Campaign<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Satu baris per campaign Meta pada periode terpilih. Klik judul kolom untuk mengurutkan. Pilih baris untuk menampilkan konten iklan campaign tersebut.">!</button></h2>
+      <p class="sm-note">Pilih baris untuk melihat konten iklan campaign tersebut.</p>
+      <div class="sm-card"><div class="sm-tablewrap"><table class="sm-table sm-click" id="tbl-camp"></table></div></div>
+    </div>
+
+    <div class="sm-section" id="konten">
+      <h2 class="sm-h2">Konten Iklan<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Materi iklan yang tayang pada periode terpilih, sesuai filter brand, akun, dan status. Aktif = sedang tayang. Tidak aktif = dijeda di level iklan, ad set, atau campaign. Angka adalah total pada periode terpilih.">!</button> <span class="sm-sub ad-ccount"></span></h2>
+      <div class="sm-tabs">
+        <div class="sm-ctl" role="group" aria-label="Status iklan">
+          <button type="button" class="sm-btn ad-chip" data-chip="all">Semua</button>
+          <button type="button" class="sm-btn ad-chip" data-chip="on">Aktif</button>
+          <button type="button" class="sm-btn ad-chip" data-chip="off">Tidak aktif</button>
+        </div>
+        <div class="sm-ctl">
+          <select class="ad-sort" aria-label="Urutkan konten iklan">
+            <option value="spend">Budget spent tertinggi</option>
+            <option value="msg">Leads tertinggi</option>
+            <option value="cpl">Cost per lead terendah</option>
+            <option value="ctr">CTR tertinggi</option>
+            <option value="impr">Impressions tertinggi</option>
+          </select>
+        </div>
+        <button type="button" class="sm-btn ad-campclear" hidden>✕ <span></span></button>
+      </div>
+      <div class="ad-gallery" id="ad-gallery"></div>
+      <button type="button" class="sm-btn sm-more ad-more" hidden>Tampilkan lebih banyak</button>
+    </div>
+  </section>
+
+  <section class="sm-section" id="google">
+    <h2 class="sm-h2">Google Ads<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Campaign Google Ads (termasuk Performance Max) pada periode terpilih. Google Ads tidak mengirim data untuk hari tanpa penayangan, sehingga periode tanpa iklan berjalan akan kosong.">!</button> <span class="sm-sub ad-gscope"></span></h2>
+    <p class="sm-note">Total metrik pada periode terpilih beserta perubahan terhadap periode sebelumnya.</p>
+    <div class="sm-grid" id="g-kpi"></div>
+    <div class="sm-card"><div class="sm-tablewrap"><table class="sm-table" id="tbl-g"></table></div></div>
+  </section>
+</div></div>
+</div>
+</div>
+
+  </div>
+  <script src="assets/xlsx-lite.js"></script>
+  <script>
+(function () {
+'use strict';
+/* ---------- format ---------- */
+const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pf = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cf = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const dfY = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ok = (v) => v != null && isFinite(v);
+const div = (a, b) => (b ? a / b : null);
+const F = {
+  int: (v) => (ok(v) ? nf.format(v) : '—'),
+  rp: (v) => (ok(v) ? 'Rp' + nf.format(v) : '—'),
+  pct: (v) => (ok(v) ? pf.format(v) : '—'),
+  num: (v) => (ok(v) ? nf2.format(v) : '—'),
+};
+const toD = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z');
+const ymd = (d) => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+const dayCount = (a, b) => Math.round((toD(b) - toD(a)) / 864e5) + 1;
+const yesterday = () => { const t = new Date(); t.setDate(t.getDate() - 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const safeUrl = (u) => (/^https:\/\//.test(String(u || '')) ? String(u) : '');
+
+/* ---------- brand & labels ---------- */
+const brandOf = (acc) => { const a = String(acc || '').toUpperCase(); if (a.includes('LAVERE')) return 'Lavere'; if (a.includes('RUHEE')) return 'Ruhee'; if (a.includes('EVER')) return 'Ever'; return 'Lainnya'; };
+const accName = (a) => String(a || '').replace(/\*+$/, '').trim();
+const BCOLOR = { Ever: '#c4683f', Ruhee: '#3f7fb5', Lavere: '#5b9e6c', Lainnya: '#7a7a7a' };
+const OBJ = { OUTCOME_TRAFFIC: 'Traffic', OUTCOME_ENGAGEMENT: 'Engagement', OUTCOME_LEADS: 'Leads', OUTCOME_SALES: 'Sales', OUTCOME_AWARENESS: 'Awareness', OUTCOME_APP_PROMOTION: 'App Promotion' };
+const OBJ_GOAL = { Traffic: 'Mengarahkan audiens ke profil atau website', Engagement: 'Memulai percakapan dan interaksi', Leads: 'Mendapatkan calon pelanggan dan booking', Sales: 'Mendorong pembelian', Awareness: 'Menjangkau audiens seluas mungkin', 'App Promotion': 'Mendorong instalasi aplikasi' };
+const titleCase = (s) => String(s || '').toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const objName = (o) => OBJ[o] || titleCase(o) || 'Lainnya';
+const STATUS = { ACTIVE: 'Aktif', PAUSED: 'Dijeda', CAMPAIGN_PAUSED: 'Campaign dijeda', ADSET_PAUSED: 'Ad set dijeda', ENABLED: 'Aktif', REMOVED: 'Dihapus', ARCHIVED: 'Diarsipkan', DELETED: 'Dihapus', DISAPPROVED: 'Ditolak', WITH_ISSUES: 'Ada masalah', IN_PROCESS: 'Diproses', PENDING_REVIEW: 'Ditinjau' };
+const isOn = (s) => s === 'ACTIVE' || s === 'ENABLED';
+const statusLabel = (s) => STATUS[s] || titleCase(s) || '—';
+const CTA = { WHATSAPP_MESSAGE: 'Send WhatsApp', INSTAGRAM_MESSAGE: 'Send Message', MESSAGE_PAGE: 'Send Message', VIEW_INSTAGRAM_PROFILE: 'View Instagram Profile', LEARN_MORE: 'Learn More', SHOP_NOW: 'Shop Now', SEE_DETAILS: 'See Details', BOOK_NOW: 'Book Now', SIGN_UP: 'Sign Up', CONTACT_US: 'Contact Us', CALL_NOW: 'Call Now', ORDER_NOW: 'Order Now', GET_OFFER: 'Get Offer', SEND_MESSAGE: 'Send Message' };
+
+/* ---------- state ---------- */
+const root = document.querySelector('.sm');
+const $ = (s) => root.querySelector(s);
+const S = { plat: 'all', brand: 'all', acc: 'all', status: 'all', start: '', end: '', camp: null, chip: 'all', adsort: 'spend', limit: 24,
+  campSort: { k: 'spend', d: -1 }, accSort: { k: 'spend', d: -1 }, gSort: { k: 'cost', d: -1 } };
+const D = { mc: null, ma: null, g: null, meta: null, err: {} };
+const setDefaults = () => { const e = yesterday(); S.end = e; S.start = addDays(e, -29); };
+setDefaults();
+const prevRange = () => { const len = dayCount(S.start, S.end); const pe = addDays(S.start, -1); return [addDays(pe, -(len - 1)), pe]; };
+
+/* ---------- aggregation ---------- */
+const campOf = (id) => (D.mc && D.mc.campaigns[id]) || { n: id, a: '', s: '', o: '' };
+const metaMatch = (c) => (S.brand === 'all' || brandOf(c.a) === S.brand)
+  && (S.acc === 'all' || S.acc === 'm:' + accName(c.a))
+  && (S.status === 'all' || (S.status === 'on') === isOn(c.s));
+const metaRows = (a, b) => (D.mc ? D.mc.rows.filter((r) => r[0] >= a && r[0] <= b && metaMatch(campOf(r[1]))) : []);
+const sumMeta = (rows) => rows.reduce((t, r) => { t.spend += r[2]; t.impr += r[3]; t.reach += r[4]; t.clicks += r[5]; t.pv += r[6]; t.msg += r[7]; return t; },
+  { spend: 0, impr: 0, reach: 0, clicks: 0, pv: 0, msg: 0 });
+const deriveMeta = (t) => ({ ...t, ctr: div(t.clicks, t.impr), cpm: t.impr ? (t.spend / t.impr) * 1000 : null, freq: div(t.impr, t.reach), cpl: div(t.spend, t.msg), cpc: div(t.spend, t.clicks) });
+const groupMeta = (rows, keyFn) => { const m = new Map(); for (const r of rows) { const k = keyFn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+
+const gMatch = (r) => (S.brand === 'all' || brandOf(r[1]) === S.brand) && (S.acc === 'all' || S.acc === 'g:' + accName(r[1]))
+  && (S.status === 'all' || (S.status === 'on') === isOn(r[3]));
+const gRows = (a, b) => (D.g ? D.g.rows.filter((r) => r[0] >= a && r[0] <= b && gMatch(r)) : []);
+const sumG = (rows) => rows.reduce((t, r) => { t.cost += r[5]; t.impr += r[6]; t.clicks += r[7]; t.conv += r[8]; return t; }, { cost: 0, impr: 0, clicks: 0, conv: 0 });
+const deriveG = (t) => ({ ...t, ctr: div(t.clicks, t.impr), cpc: div(t.cost, t.clicks), cpa: div(t.cost, t.conv) });
+
+/* ---------- KPI cards ---------- */
+const META_KPI = [
+  { k: 'spend', l: 'Budget Spent', f: 'rp', dir: 0, i: 'Total biaya iklan yang terpakai pada periode terpilih, dijumlahkan dari data harian Meta Ads.' },
+  { k: 'impr', l: 'Impressions', f: 'int', dir: 1, i: 'Jumlah iklan tampil di layar. Satu orang dapat melihat iklan lebih dari sekali.' },
+  { k: 'reach', l: 'Reach', f: 'int', dir: 1, i: 'Jumlah akun yang melihat iklan, dijumlahkan dari reach harian setiap campaign. Karena orang yang sama dapat terhitung di beberapa hari atau campaign, angka ini adalah perkiraan dan bisa lebih tinggi dari reach unik di Ads Manager.' },
+  { k: 'clicks', l: 'Clicks', f: 'int', dir: 1, i: 'Jumlah semua klik pada iklan (all clicks), termasuk klik ke profil, link, dan tombol.' },
+  { k: 'ctr', l: 'CTR', f: 'pct', dir: 1, pp: true, i: 'Click-through rate = clicks ÷ impressions × 100%. Semakin tinggi, semakin menarik iklan bagi audiens.' },
+  { k: 'cpm', l: 'CPM', f: 'rp', dir: -1, i: 'Cost per mille = budget spent ÷ impressions × 1.000. Biaya untuk 1.000 tayangan; semakin rendah semakin efisien.' },
+  { k: 'freq', l: 'Frequency', f: 'num', dir: 0, i: 'Rata-rata berapa kali satu orang melihat iklan = impressions ÷ reach. Di atas 3–4 dalam waktu singkat dapat menandakan audiens mulai jenuh. Perkiraan, mengikuti cara hitung reach di atas.' },
+  { k: 'msg', l: 'Leads (Messaging)', f: 'int', dir: 1, i: 'Jumlah percakapan WhatsApp, Instagram DM, atau Messenger yang dimulai dari iklan (kolom Messaging pada report Meta).' },
+  { k: 'cpl', l: 'Cost per Lead', f: 'rp', dir: -1, i: 'Budget spent ÷ leads (messaging). Biaya rata-rata untuk mendapatkan satu percakapan; semakin rendah semakin efisien.' },
+  { k: 'pv', l: 'Profile Visits', f: 'int', dir: 1, i: 'Jumlah kunjungan ke profil Instagram yang berasal dari iklan.' },
+];
+const G_KPI = [
+  { k: 'cost', l: 'Cost', f: 'rp', dir: 0, i: 'Total biaya Google Ads pada periode terpilih.' },
+  { k: 'impr', l: 'Impressions', f: 'int', dir: 1, i: 'Jumlah iklan Google tampil (Search, Maps, YouTube, dan lainnya).' },
+  { k: 'clicks', l: 'Clicks', f: 'int', dir: 1, i: 'Jumlah klik pada iklan Google.' },
+  { k: 'ctr', l: 'CTR', f: 'pct', dir: 1, pp: true, i: 'Clicks ÷ impressions × 100%.' },
+  { k: 'cpc', l: 'CPC', f: 'rp', dir: -1, i: 'Cost per click = cost ÷ clicks.' },
+  { k: 'conv', l: 'Conversions', f: 'num', dir: 1, i: 'Jumlah konversi yang tercatat di Google Ads, misalnya kunjungan toko, panggilan, atau klik rute untuk campaign Performance Max lokal.' },
+  { k: 'cpa', l: 'Cost per Conversion', f: 'rp', dir: -1, i: 'Cost ÷ conversions. Semakin rendah semakin efisien.' },
+];
+function renderKpis(box, cfgs, cur, prev, status) {
+  box.replaceChildren();
+  for (const c of cfgs) {
+    const card = el('div', 'sm-card');
+    const lab = el('div', 'sm-kpi-label', c.l);
+    const ib = el('button', 'sm-info', '!'); ib.type = 'button'; ib.setAttribute('aria-label', 'Cara hitung'); ib.dataset.info = c.i; lab.append(ib);
+    const val = el('div', 'sm-kpi-val');
+    const chg = el('div', 'sm-kpi-chg');
+    if (status) { val.append(status); }
+    else {
+      val.textContent = F[c.f](cur[c.k]);
+      const a = cur[c.k], b = prev[c.k];
+      if (ok(a) && ok(b) && b !== 0) {
+        const span = el('span');
+        if (c.pp) span.textContent = (a - b >= 0 ? '+' : '') + nf2.format((a - b) * 100) + ' pp';
+        else span.textContent = cf.format((a - b) / Math.abs(b));
+        const up = a > b, down = a < b;
+        span.className = c.dir === 0 || (!up && !down) ? 'sm-flat' : (up === (c.dir > 0)) ? 'sm-up' : 'sm-down';
+        chg.append(span, document.createTextNode(' dibanding periode sebelumnya'));
+      }
+    }
+    card.append(lab, val, chg);
+    box.append(card);
+  }
+}
+
+/* ---------- tables ---------- */
+function table(tbl, cols, rows, sort, onSort, keyOf, onRow, selKey) {
+  tbl.replaceChildren();
+  const thead = tbl.createTHead(), tr = thead.insertRow();
+  for (const c of cols) {
+    const th = el('th');
+    if (c.num) th.className = 'num';
+    if (c.hn) th.classList.add('sm-hn');
+    if (c.sort === false) th.textContent = c.l;
+    else {
+      const b = el('button', null, c.l); b.type = 'button';
+      b.addEventListener('click', () => { sort.d = sort.k === c.k ? -sort.d : (c.num ? -1 : 1); sort.k = c.k; onSort(); });
+      th.append(b);
+      th.setAttribute('aria-sort', sort.k === c.k ? (sort.d > 0 ? 'ascending' : 'descending') : 'none');
+    }
+    if (c.i) { const ib = el('button', 'sm-info', '!'); ib.type = 'button'; ib.setAttribute('aria-label', 'Cara hitung'); ib.dataset.info = c.i; th.append(ib); }
+    tr.append(th);
+  }
+  const tb = tbl.createTBody();
+  const sorted = rows.slice().sort((a, b) => {
+    const x = a[sort.k], y = b[sort.k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.d;
+  });
+  if (!sorted.length) { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.className = 'sm-empty sm-note'; td.textContent = 'Belum ada data untuk filter yang dipilih.'; return; }
+  for (const r of sorted) {
+    const row = tb.insertRow();
+    if (keyOf) { row.dataset.key = keyOf(r); if (selKey && keyOf(r) === selKey) row.classList.add('sm-sel'); }
+    if (onRow) row.addEventListener('click', () => onRow(r));
+    for (const c of cols) {
+      const td = row.insertCell();
+      if (c.hn) td.classList.add('sm-hn');
+      if (c.render) td.append(c.render(r));
+      else { td.textContent = F[c.f || 'int'](r[c.k]); if (c.num) td.classList.add('num'); }
+      if (c.num && !td.classList.contains('num')) td.classList.add('num');
+      if (c.wrap) td.classList.add('ad-wrap');
+    }
+  }
+}
+const badge = (s) => { const b = el('span', 'ad-badge ' + (isOn(s) ? 'is-on' : 'is-off'), statusLabel(s)); return b; };
+const brandCell = (brand, sub) => { const f = document.createDocumentFragment(); f.append(el('div', 'ad-strong', brand)); if (sub) f.append(el('div', 'ad-sub', sub)); return f; };
+
+/* ---------- controls ---------- */
+const platSel = $('.ad-plat'), brandSel = $('.ad-brand'), accSel = $('.ad-acc'), statusSel = $('.ad-status');
+const startIn = $('.ad-start'), endIn = $('.ad-end'), sortSel = $('.ad-sort'), moreBtn = $('.ad-more'), campClear = $('.ad-campclear');
+platSel.addEventListener('change', () => { S.plat = platSel.value; S.acc = 'all'; S.camp = null; render(); });
+brandSel.addEventListener('change', () => { S.brand = brandSel.value; S.acc = 'all'; S.camp = null; render(); });
+accSel.addEventListener('change', () => { S.acc = accSel.value; S.camp = null; render(); });
+statusSel.addEventListener('change', () => { S.status = statusSel.value; S.camp = null; render(); });
+const onDate = () => { const a = startIn.value, b = endIn.value; if (!a || !b || a > b || !startIn.validity.valid || !endIn.validity.valid) return; S.start = a; S.end = b; S.limit = 24; render(); };
+startIn.addEventListener('change', onDate); endIn.addEventListener('change', onDate);
+$('.sm-reset').addEventListener('click', () => { Object.assign(S, { plat: 'all', brand: 'all', acc: 'all', status: 'all', camp: null, chip: 'all', adsort: 'spend', limit: 24 }); setDefaults(); render(); });
+root.querySelectorAll('.ad-chip').forEach((b) => b.addEventListener('click', () => { S.chip = b.dataset.chip; S.limit = 24; render(); }));
+sortSel.addEventListener('change', () => { S.adsort = sortSel.value; S.limit = 24; render(); });
+moreBtn.addEventListener('click', () => { S.limit += 24; render(); });
+campClear.addEventListener('click', () => { S.camp = null; render(); });
+
+/* sidebar */
+const shell = document.getElementById('shell');
+const narrow = () => window.matchMedia('(max-width: 900px)').matches;
+const menuBtn = $('.sm-menubtn');
+const setMenu = (open) => { if (narrow()) { shell.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', String(open)); } else shell.classList.toggle('is-collapsed', !open); };
+menuBtn.addEventListener('click', () => setMenu(!shell.classList.contains('is-open')));
+$('.sm-collapse').addEventListener('click', () => setMenu(false));
+$('.sm-railbtn').addEventListener('click', () => setMenu(true));
+root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.go); if (!t || t.closest('[hidden]')) return;
+  t.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#' + b.dataset.go); if (narrow()) setMenu(false);
+}));
+
+/* (!) popover */
+const pop = el('div', 'sm-pop'); pop.hidden = true; pop.setAttribute('role', 'tooltip'); root.append(pop);
+let popFor = null;
+const hidePop = () => { pop.hidden = true; if (popFor) popFor.setAttribute('aria-expanded', 'false'); popFor = null; };
+root.addEventListener('click', (e) => {
+  const b = e.target.closest('.sm-info');
+  if (!b) { if (!e.target.closest('.sm-pop')) hidePop(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (popFor === b) { hidePop(); return; }
+  hidePop(); pop.textContent = b.dataset.info; pop.hidden = false; popFor = b; b.setAttribute('aria-expanded', 'true');
+  const box = root.getBoundingClientRect(), r = b.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(box.width - w - 8, r.left - box.left - w / 2 + r.width / 2)) + 'px';
+  pop.style.top = (r.bottom - box.top + 6) + 'px';
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePop(); });
+
+/* ---------- content cards ---------- */
+function adCard(a) {
+  const info = a.info, brand = brandOf(info.a || campOf(info.c).a);
+  const card = el('article', 'ad-card');
+  const top = el('div', 'ad-top');
+  const av = el('div', 'ad-av', brand.slice(0, 2).toUpperCase()); av.style.background = BCOLOR[brand] || BCOLOR.Lainnya; av.setAttribute('aria-hidden', 'true');
+  const who = el('div', 'ad-who'); who.append(el('div', 'ad-strong', accName(info.a).replace(/^LIT GROUP\s*/i, '').replace(/\s*-\s*IDN$/i, '') || brand), el('div', 'ad-sub', 'Sponsored · ' + (info.n || a.id)));
+  top.append(av, who, badge(info.s));
+  const camp = el('div', 'ad-camp', 'Campaign: ' + (campOf(info.c).n || '—'));
+  const media = el('div', 'ad-media');
+  const url = safeUrl(info.img);
+  const ph = () => { media.replaceChildren(el('span', 'ad-ph', 'Preview tidak tersedia')); };
+  if (url) { const img = el('img'); img.src = url; img.alt = 'Materi iklan ' + (info.n || ''); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.addEventListener('error', ph); media.append(img); } else ph();
+  const body = el('div', 'ad-body', info.b || '');
+  if (!info.b) body.hidden = true;
+  const foot = el('div', 'ad-foot');
+  foot.append(el('div', 'ad-head', info.t || '(tanpa headline)'));
+  if (info.cta) foot.append(el('span', 'ad-cta', CTA[info.cta] || titleCase(info.cta)));
+  const stats = el('div', 'ad-stats');
+  for (const [l, v] of [['Budget spent', F.rp(a.spend)], ['Impressions', F.int(a.impr)], ['Leads', F.int(a.msg)], ['Cost per lead', a.msg ? F.rp(a.spend / a.msg) : '—']]) {
+    const s = el('div'); s.append(el('div', 'ad-sl', l), el('div', 'ad-sv', v)); stats.append(s);
+  }
+  card.append(top, camp, media, body, foot, stats);
+  return card;
+}
+
+/* ---------- render ---------- */
+let lastCtx = null;
+function render() {
+  platSel.value = S.plat; brandSel.value = S.brand; statusSel.value = S.status; sortSel.value = S.adsort;
+  if (document.activeElement !== startIn && document.activeElement !== endIn) { startIn.value = S.start; endIn.value = S.end; }
+  // account options
+  const opts = [new Option('Semua akun iklan', 'all')];
+  if (S.plat !== 'google' && D.mc) {
+    const names = [...new Set(Object.values(D.mc.campaigns).filter((c) => S.brand === 'all' || brandOf(c.a) === S.brand).map((c) => accName(c.a)))].sort();
+    if (names.length) { const og = el('optgroup'); og.label = 'Meta Ads'; names.forEach((n) => og.append(new Option(n, 'm:' + n))); opts.push(og); }
+  }
+  if (S.plat !== 'meta' && D.g) {
+    const names = [...new Set(D.g.rows.filter((r) => S.brand === 'all' || brandOf(r[1]) === S.brand).map((r) => accName(r[1])))].sort();
+    if (names.length) { const og = el('optgroup'); og.label = 'Google Ads'; names.forEach((n) => og.append(new Option(n, 'g:' + n))); opts.push(og); }
+  }
+  accSel.replaceChildren(...opts);
+  if (![...accSel.options].some((o) => o.value === S.acc)) S.acc = 'all';
+  accSel.value = S.acc;
+
+  const showMeta = S.plat !== 'google' && !S.acc.startsWith('g:');
+  const showG = S.plat !== 'meta' && !S.acc.startsWith('m:');
+  document.getElementById('meta').hidden = !showMeta;
+  document.getElementById('google').hidden = !showG;
+  const [ps, pe] = prevRange();
+  const periodTxt = dfY.format(toD(S.start)) + ' – ' + dfY.format(toD(S.end));
+  const scope = S.acc !== 'all' ? S.acc.slice(2) : S.brand !== 'all' ? 'brand ' + S.brand : 'semua brand';
+  $('.ad-scope').textContent = '· ' + scope;
+  $('.ad-gscope').textContent = '· ' + scope;
+
+  const take = [];
+  const fail = (key) => { const s = el('span', 'sm-fail', D.err[key] ? 'Data gagal dimuat' : 'Data belum tersedia'); return s; };
+
+  /* META */
+  const ctx = { periodTxt, prevTxt: dfY.format(toD(ps)) + ' – ' + dfY.format(toD(pe)) };
+  if (showMeta) {
+    const cur = metaRows(S.start, S.end), prev = metaRows(ps, pe);
+    const tc = deriveMeta(sumMeta(cur)), tp = deriveMeta(sumMeta(prev));
+    renderKpis(document.getElementById('meta-kpi'), META_KPI, tc, tp, D.mc ? null : fail('mc'));
+    ctx.meta = tc;
+    if (D.mc) take.push('Meta Ads: budget spent ' + F.rp(tc.spend) + ', ' + F.int(tc.msg) + ' leads (messaging), cost per lead ' + F.rp(tc.cpl) + '.');
+    // accounts
+    const byAcc = groupMeta(cur, (r) => accName(campOf(r[1]).a));
+    const accRows = [...byAcc].map(([name, rows]) => {
+      const t = deriveMeta(sumMeta(rows)); const ids = [...new Set(rows.map((r) => r[1]))];
+      const on = ids.filter((id) => isOn(campOf(id).s)).length;
+      return { key: name, name, brand: brandOf(name), on, off: ids.length - on, ...t };
+    });
+    ctx.accRows = accRows;
+    table(document.getElementById('tbl-akun'), [
+      { k: 'brand', l: 'Akun iklan', render: (r) => brandCell(r.brand, r.name) },
+      { k: 'on', l: 'Status campaign', render: (r) => { const f = document.createDocumentFragment(); const a = el('span', 'ad-badge is-on', r.on + ' aktif'); const b = el('span', 'ad-badge is-off', r.off + ' dijeda'); f.append(a, document.createTextNode(' '), b); return f; }, i: 'Jumlah campaign yang tayang pada periode terpilih, dibagi menurut status saat ini.' },
+      { k: 'spend', l: 'Budget Spent', f: 'rp', num: 1 },
+      { k: 'impr', l: 'Impressions', f: 'int', num: 1, hn: 1 },
+      { k: 'ctr', l: 'CTR', f: 'pct', num: 1 },
+      { k: 'cpm', l: 'CPM', f: 'rp', num: 1, hn: 1 },
+      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1 },
+      { k: 'msg', l: 'Leads (Messaging)', f: 'int', num: 1 },
+      { k: 'cpl', l: 'Cost per Lead', f: 'rp', num: 1 },
+      { k: 'pv', l: 'Profile Visits', f: 'int', num: 1, hn: 1 },
+    ], accRows, S.accSort, render, (r) => r.key, (r) => { S.acc = S.acc === 'm:' + r.name ? 'all' : 'm:' + r.name; S.camp = null; render(); }, S.acc.startsWith('m:') ? S.acc.slice(2) : null);
+    // objectives
+    const objBox = document.getElementById('obj'); objBox.replaceChildren();
+    const byObj = groupMeta(cur, (r) => objName(campOf(r[1]).o));
+    if (!byObj.size) objBox.append(el('p', 'sm-note sm-empty', D.mc ? 'Belum ada data untuk filter yang dipilih.' : 'Data belum tersedia.'));
+    for (const [name, rows] of [...byObj].sort((a, b) => sumMeta(b[1]).spend - sumMeta(a[1]).spend)) {
+      const t = deriveMeta(sumMeta(rows)); const n = new Set(rows.map((r) => r[1])).size;
+      const card = el('div', 'sm-card ad-obj');
+      const hd = el('div', 'ad-objhead'); hd.append(el('span', 'ad-strong', name), el('span', 'ad-sub', n + ' campaign'));
+      const st = el('div', 'ad-objstats');
+      for (const [l, v] of [['Budget Spent', F.rp(t.spend)], ['Leads (Messaging)', F.int(t.msg)], ['Cost per Lead', F.rp(t.cpl)], ['CTR', F.pct(t.ctr)]]) { const s = el('div'); s.append(el('div', 'ad-sl', l), el('div', 'ad-sv', v)); st.append(s); }
+      card.append(hd, el('div', 'ad-sub', OBJ_GOAL[name] || ''), st);
+      objBox.append(card);
+    }
+    // campaigns
+    const byCamp = groupMeta(cur, (r) => r[1]);
+    const campRows = [...byCamp].map(([id, rows]) => { const c = campOf(id); return { key: id, id, name: c.n, brand: brandOf(c.a), status: c.s, obj: objName(c.o), ...deriveMeta(sumMeta(rows)) }; });
+    ctx.campRows = campRows;
+    table(document.getElementById('tbl-camp'), [
+      { k: 'status', l: 'Status', render: (r) => badge(r.status) },
+      { k: 'name', l: 'Campaign', wrap: 1, render: (r) => brandCell(r.name, r.brand + ' · ' + r.obj) },
+      { k: 'spend', l: 'Budget Spent', f: 'rp', num: 1 },
+      { k: 'impr', l: 'Impressions', f: 'int', num: 1, hn: 1 },
+      { k: 'ctr', l: 'CTR', f: 'pct', num: 1, hn: 1 },
+      { k: 'cpm', l: 'CPM', f: 'rp', num: 1, hn: 1 },
+      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1 },
+      { k: 'msg', l: 'Leads (Messaging)', f: 'int', num: 1 },
+      { k: 'cpl', l: 'Cost per Lead', f: 'rp', num: 1 },
+      { k: 'pv', l: 'Profile Visits', f: 'int', num: 1, hn: 1 },
+    ], campRows, S.campSort, render, (r) => r.key, (r) => { S.camp = S.camp === r.id ? null : r.id; S.limit = 24; render(); if (S.camp) document.getElementById('konten').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, S.camp);
+
+    // content
+    const gal = document.getElementById('ad-gallery'); gal.replaceChildren(); moreBtn.hidden = true;
+    const agg = new Map();
+    if (D.ma) for (const r of D.ma.rows) {
+      if (r[0] < S.start || r[0] > S.end) continue;
+      const t = agg.get(r[1]) || { id: r[1], spend: 0, impr: 0, clicks: 0, msg: 0 };
+      t.spend += r[2]; t.impr += r[3]; t.clicks += r[4]; t.msg += r[5]; agg.set(r[1], t);
+    }
+    let ads = [...agg.values()].filter((a) => a.spend > 0 || a.impr > 0).map((a) => {
+      const info = (D.ma && D.ma.ads[a.id]) || { n: a.id, c: '', a: '', s: '', img: '', t: '', b: '', cta: '' };
+      return { ...a, info, ctr: div(a.clicks, a.impr), cpl: div(a.spend, a.msg) };
+    }).filter((a) => { const c = campOf(a.info.c); const acc = a.info.a || c.a;
+      return (S.brand === 'all' || brandOf(acc) === S.brand) && (S.acc === 'all' || S.acc === 'm:' + accName(acc))
+        && (S.status === 'all' || (S.status === 'on') === isOn(c.s || a.info.s)) && (!S.camp || a.info.c === S.camp); });
+    const nOn = ads.filter((a) => isOn(a.info.s)).length;
+    root.querySelectorAll('.ad-chip').forEach((b) => { const k = b.dataset.chip; b.setAttribute('aria-pressed', String(S.chip === k)); b.textContent = (k === 'all' ? 'Semua' : k === 'on' ? 'Aktif' : 'Tidak aktif') + ' · ' + nf.format(k === 'all' ? ads.length : k === 'on' ? nOn : ads.length - nOn); });
+    if (S.chip !== 'all') ads = ads.filter((a) => (S.chip === 'on') === isOn(a.info.s));
+    const key = S.adsort;
+    ads.sort((a, b) => { if (key === 'cpl') { const x = a.cpl, y = b.cpl; if (x == null && y == null) return b.spend - a.spend; if (x == null) return 1; if (y == null) return -1; return x - y; }
+      return (b[key] || 0) - (a[key] || 0); });
+    ctx.ads = ads;
+    campClear.hidden = !S.camp; if (S.camp) campClear.querySelector('span').textContent = 'Campaign: ' + (campOf(S.camp).n || S.camp);
+    $('.ad-ccount').textContent = '· ' + nf.format(ads.length) + ' iklan';
+    if (!D.ma) gal.append(el('p', 'sm-note sm-empty', D.err.ma ? 'Data konten iklan gagal dimuat.' : 'Data konten iklan belum tersedia.'));
+    else if (!ads.length) gal.append(el('p', 'sm-note sm-empty', 'Belum ada iklan yang tayang untuk filter yang dipilih.'));
+    else { ads.slice(0, S.limit).forEach((a) => gal.append(adCard(a))); moreBtn.hidden = ads.length <= S.limit; }
+  }
+
+  /* GOOGLE */
+  if (showG) {
+    const cur = gRows(S.start, S.end), prev = gRows(ps, pe);
+    const tc = deriveG(sumG(cur)), tp = deriveG(sumG(prev));
+    renderKpis(document.getElementById('g-kpi'), G_KPI, tc, tp, D.g ? null : fail('g'));
+    ctx.google = tc;
+    if (D.g && tc.cost) take.push('Google Ads: cost ' + F.rp(tc.cost) + ', ' + F.num(tc.conv) + ' conversions.');
+    const byC = new Map();
+    for (const r of cur) { const k = r[1] + '|' + r[2]; const t = byC.get(k) || { key: k, acc: accName(r[1]), name: r[2], status: r[3], type: titleCase(r[4]), brand: brandOf(r[1]), cost: 0, impr: 0, clicks: 0, conv: 0 }; t.cost += r[5]; t.impr += r[6]; t.clicks += r[7]; t.conv += r[8]; t.status = r[3]; byC.set(k, t); }
+    const gr = [...byC.values()].map((t) => deriveG(t));
+    ctx.gRows = gr;
+    table(document.getElementById('tbl-g'), [
+      { k: 'status', l: 'Status', render: (r) => badge(r.status) },
+      { k: 'name', l: 'Campaign', wrap: 1, render: (r) => brandCell(r.name, r.acc + ' · ' + r.type) },
+      { k: 'cost', l: 'Cost', f: 'rp', num: 1 },
+      { k: 'impr', l: 'Impressions', f: 'int', num: 1, hn: 1 },
+      { k: 'clicks', l: 'Clicks', f: 'int', num: 1, hn: 1 },
+      { k: 'ctr', l: 'CTR', f: 'pct', num: 1, hn: 1 },
+      { k: 'cpc', l: 'CPC', f: 'rp', num: 1, hn: 1 },
+      { k: 'conv', l: 'Conversions', f: 'num', num: 1 },
+      { k: 'cpa', l: 'Cost per Conversion', f: 'rp', num: 1 },
+    ], gr, S.gSort, render, (r) => r.key);
+    if (D.g && !cur.length) { const t = document.getElementById('tbl-g'); const td = t.tBodies[0].rows[0].cells[0]; td.textContent = 'Tidak ada penayangan Google Ads pada periode ini.'; }
+  }
+
+  $('#takeaway').textContent = periodTxt + ', dibandingkan dengan ' + ctx.prevTxt + '. ' + take.join(' ');
+  lastCtx = ctx;
+}
+
+/* ---------- export ---------- */
+const exportBtn = $('.sm-export'), exportLabel = exportBtn.textContent;
+const flash = (t) => { exportBtn.textContent = t; setTimeout(() => { exportBtn.textContent = exportLabel; }, 3500); };
+exportBtn.addEventListener('click', async () => {
+  if (!lastCtx || !window.XlsxLite) return flash('Data belum siap');
+  exportBtn.disabled = true;
+  try {
+    const c = lastCtx, sheets = [];
+    sheets.push({ name: 'Filter', header: ['Filter', 'Pilihan'], rows: [
+      ['Periode', c.periodTxt], ['Periode pembanding', c.prevTxt],
+      ['Platform', platSel.options[platSel.selectedIndex].text], ['Brand', brandSel.options[brandSel.selectedIndex].text],
+      ['Akun iklan', accSel.options[accSel.selectedIndex] ? accSel.options[accSel.selectedIndex].text : 'Semua akun iklan'],
+      ['Status', statusSel.options[statusSel.selectedIndex].text], ['Campaign', S.camp ? campOf(S.camp).n : 'Semua campaign'],
+      ['Diekspor', new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date())]] });
+    const T = { rp: 'int', int: 'int', pct: 'pct', num: 'num' };
+    if (c.meta) {
+      sheets.push({ name: 'Meta KPI', header: ['Metrik', 'Nilai'], rows: META_KPI.map((k) => [k.l, { v: ok(c.meta[k.k]) ? c.meta[k.k] : null, t: T[k.f] }]) });
+      sheets.push({ name: 'Akun Iklan Meta', header: ['Brand', 'Akun iklan', 'Campaign aktif', 'Campaign dijeda', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', 'Profile Visits'],
+        types: ['text', 'text', 'int', 'int', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', 'int'],
+        rows: c.accRows.map((r) => [r.brand, r.name, r.on, r.off, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, r.pv]) });
+      sheets.push({ name: 'Campaign Meta', header: ['Status', 'Campaign', 'Brand', 'Objective', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', 'Profile Visits'],
+        types: ['text', 'text', 'text', 'text', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', 'int'],
+        rows: c.campRows.slice().sort((a, b) => b.spend - a.spend).map((r) => [statusLabel(r.status), r.name, r.brand, r.obj, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, r.pv]) });
+      sheets.push({ name: 'Konten Iklan', header: ['Status', 'Nama iklan', 'Campaign', 'Brand', 'Headline', 'Teks iklan', 'CTA', 'Budget Spent', 'Impressions', 'Clicks', 'CTR', 'Leads (Messaging)', 'Cost per Lead', 'Link gambar'],
+        types: ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'int', 'int', 'pct', 'int', 'int', 'text'],
+        rows: (c.ads || []).map((a) => [statusLabel(a.info.s), a.info.n, campOf(a.info.c).n, brandOf(a.info.a || campOf(a.info.c).a), a.info.t, a.info.b, CTA[a.info.cta] || titleCase(a.info.cta), a.spend, a.impr, a.clicks, a.ctr, a.msg, a.cpl, safeUrl(a.info.img)]) });
+    }
+    if (c.google) {
+      sheets.push({ name: 'Google KPI', header: ['Metrik', 'Nilai'], rows: G_KPI.map((k) => [k.l, { v: ok(c.google[k.k]) ? c.google[k.k] : null, t: T[k.f] }]) });
+      sheets.push({ name: 'Campaign Google', header: ['Status', 'Campaign', 'Akun', 'Tipe', 'Cost', 'Impressions', 'Clicks', 'CTR', 'CPC', 'Conversions', 'Cost per Conversion'],
+        types: ['text', 'text', 'text', 'text', 'int', 'int', 'int', 'pct', 'int', 'num', 'int'],
+        rows: (c.gRows || []).map((r) => [statusLabel(r.status), r.name, r.acc, r.type, r.cost, r.impr, r.clicks, r.ctr, r.cpc, r.conv, r.cpa]) });
+    }
+    await window.XlsxLite.save(window.XlsxLite.build(sheets), `Advertising-Performance_${S.start}_${S.end}.xlsx`);
+    flash('File siap ✓');
+  } catch (e) { console.error(e); flash('Export gagal'); } finally { exportBtn.disabled = false; }
+});
+
+/* ---------- load ---------- */
+const load = (name) => fetch('data/' + name + '.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(name + ': ' + r.status); return r.json(); });
+render();
+Promise.allSettled([load('ads_meta_campaigns'), load('ads_meta_ads'), load('ads_google'), load('ads_meta')]).then(([mc, ma, g, meta]) => {
+  if (mc.status === 'fulfilled' && mc.value && mc.value.rows) D.mc = mc.value; else D.err.mc = true;
+  if (ma.status === 'fulfilled' && ma.value && ma.value.rows) D.ma = ma.value; else D.err.ma = true;
+  if (g.status === 'fulfilled' && g.value && g.value.rows) D.g = g.value; else D.err.g = true;
+  if (meta.status === 'fulfilled' && meta.value && meta.value.updated) {
+    $('#ad-updated').textContent = 'Data diperbarui ' + new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(meta.value.updated)) + ' WIB';
+  }
+  render();
+  const hash = location.hash.slice(1); const t = hash && document.getElementById(hash); if (t) setTimeout(() => t.scrollIntoView(), 200);
+});
+})();
+
+  </script>
+</body>
+</html>

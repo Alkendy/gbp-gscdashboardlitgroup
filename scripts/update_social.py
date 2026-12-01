@@ -147,5 +147,19 @@ def main():
         sys.exit("Sebagian data gagal diambil: " + ", ".join(failed))
 
 
+def run_ads():
+    """Data iklan (Advertising Performance) ikut diperbarui di workflow yang sama."""
+    try:
+        import update_ads
+        update_ads.main()
+    except SystemExit as e:
+        print(f"Data iklan: {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"Data iklan gagal diambil: {e}")
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        run_ads()

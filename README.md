@@ -93,3 +93,12 @@ Halaman `social.html` menampilkan performa akun Instagram dan TikTok semua brand
 4. Buka `https://<username>.github.io/<nama-repo>/social.html` atau pilih menu **Social Media Performance**.
 
 Akun Instagram/TikTok yang tampil mengikuti akun yang terhubung di Windsor.ai. Pengelompokan brand diatur di konstanta `BRAND` di dalam `social.html`.
+
+
+## Advertising Performance (Meta Ads & Google Ads)
+
+Halaman `ads.html` menampilkan performa iklan semua brand: ringkasan Meta Ads (budget spent, impressions, CTR, CPM, frequency, leads messaging, cost per lead, profile visits), ringkasan per akun iklan, performa per objective, performa campaign, konten iklan (gambar, teks, headline, CTA, status aktif/tidak aktif), serta campaign Google Ads. Bisa dibuka dari menu kiri **Advertising Performance**.
+
+- Data diambil dari **Windsor.ai** oleh `scripts/update_ads.py`, yang dijalankan otomatis di akhir `scripts/update_social.py` (secret `WINDSOR_API_KEY` yang sama), setiap 3 jam.
+- Disimpan sebagai `data/ads_*.json` (data harian 200 hari terakhir). Jangan diedit manual.
+- Gambar iklan memakai link dari Meta yang diperbarui setiap kali workflow berjalan.
