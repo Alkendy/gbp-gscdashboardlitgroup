@@ -159,7 +159,7 @@ def parse_xlsx(xlsx_bytes, today=None):
     wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), data_only=True, read_only=True)
     tabs = []
     for ws in wb.worksheets:
-        if not re.search(r"leads conv", ws.title, re.I):
-            continue
+        # semua tab dibaca: ekspor Excel memotong/mengganti nama tab (mis. "Sheet7"),
+        # sedangkan bagian data dikenali dari judul "... Leads ke Appointment per Minggu"
         tabs.append((ws.title, [list(r) for r in ws.iter_rows(values_only=True)]))
     return parse_tabs(tabs, today)
