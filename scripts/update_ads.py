@@ -66,13 +66,74 @@ def google(start, end):
                       num(r.get("impressions")), num(r.get("clicks")), num(r.get("conversions"))] for r in rows]}
 
 
+def _jkt_today():
+    return (dt.datetime.utcnow() + dt.timedelta(hours=7)).date()
+
+
+def reach_windows():
+    """Reach per campaign untuk rentang yang sering dipakai, supaya Frequency (impressions ÷ reach)
+    sama dengan cara hitung Ads Manager. Rentang lain di halaman memakai perkiraan dari reach harian."""
+    y = _jkt_today() - dt.timedelta(days=1)
+    wins = []
+    for n in (7, 14, 30):
+        s = y - dt.timedelta(days=n - 1)
+        wins.append((s, y))
+    m = dt.date(y.year, y.month, 1)
+    for _ in range(4):
+        last = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+        wins.append((m, min(last, y)))
+        m = (m - dt.timedelta(days=1)).replace(day=1)
+    allw = []
+    for s, e in wins:
+        n = (e - s).days + 1
+        pe = s - dt.timedelta(days=1)
+        allw += [(s, e), (pe - dt.timedelta(days=n - 1), pe)]
+    out = {}
+    for s, e in dict.fromkeys(allw):
+        key = s.isoformat() + "|" + e.isoformat()
+        try:
+            rows = us.call("facebook", ["campaign_id", "reach"], s.isoformat(), e.isoformat())
+        except Exception as ex:  # noqa: BLE001
+            print(f"  reach {key} dilewati: {ex}")
+            continue
+        out[key] = {str(r.get("campaign_id")): num(r.get("reach")) for r in rows if r.get("campaign_id")}
+    return {"windows": out}
+
+
+CC_SHEET_ID = "1vAeNz2MjdoVPszEUksVa2pWjzJ4FQA6wfGtENbVLBnE"
+
+
+def cc_sheet(start, end):
+    """Sheet CC (leads, appointment, revenue per kode iklan per minggu) dari Google Drive."""
+    import ads_cc
+    raw, err = None, None
+    try:  # akun robot yang sama dengan data GBP/GSC
+        import update_data as ud
+        raw = ud.export(ud.drive(), CC_SHEET_ID, ud.XLSX)
+    except Exception as e:  # noqa: BLE001
+        err = e
+    if raw is None:  # cadangan: sheet dibagikan "siapa saja yang memiliki link"
+        import urllib.request
+        url = f"https://docs.google.com/spreadsheets/d/{CC_SHEET_ID}/export?format=xlsx"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lit-dashboard-bot"}), timeout=120) as r:
+                raw = r.read()
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(f"Sheet CC tidak bisa dibaca (akun robot: {err}; link: {e})") from None
+    rows = ads_cc.parse_xlsx(raw)
+    if not rows:
+        raise RuntimeError("Sheet CC terbaca tetapi tidak ada baris mingguan")
+    return {"rows": [[r["date"], r["date_end"], r["code"], r["section"], r["label"][:200], r["leads"], r["appts"], r["revenue"]] for r in rows]}
+
+
 def main():
     if not us.KEY:
         sys.exit("WINDSOR_API_KEY belum diisi di GitHub Secrets.")
     end = dt.date.today()
     start = end - dt.timedelta(days=DAYS)
     failed = []
-    for name, job in [("ads_meta_campaigns", meta_campaigns), ("ads_meta_ads", meta_ads), ("ads_google", google)]:
+    for name, job in [("ads_meta_campaigns", meta_campaigns), ("ads_meta_ads", meta_ads), ("ads_google", google),
+                      ("ads_reach", lambda a, b: reach_windows()), ("ads_cc", cc_sheet)]:
         print(f"Mengambil {name} …")
         try:
             data = job(start, end)

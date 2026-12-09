@@ -172,6 +172,15 @@ a.sm-entry-item:hover { border-color: var(--color-fg-muted); }
 .ad-cta { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; background: var(--color-bg); border: 1px solid var(--color-border-line); font-size: 12px; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
 .ad-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 10px 14px 14px; border-top: 1px solid var(--color-border-line); }
 #google .sm-card { margin-top: var(--cds-gap-md); }
+.ad-target { font-size: var(--cds-font-size-caption); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ad-target.is-good, .sm-table td.is-good { color: var(--color-ok); }
+.ad-target.is-bad, .sm-table td.is-bad { color: var(--color-bad); }
+.ad-target.is-none { color: var(--color-fg-muted); }
+.ad-typebar { margin: 0 0 var(--cds-gap-sm); }
+.ad-typehint { margin-top: 0; }
+.sm-table tr.ad-child td { background: var(--color-bg); }
+.sm-table tr.ad-child td:first-child { padding-left: 28px; }
+.ad-approx { color: var(--color-fg-muted); font-size: .8em; margin-right: 2px; }
 </style>
 <div class="sm">
 <div class="sm-shell" id="shell">
@@ -220,6 +229,9 @@ a.sm-entry-item:hover { border-color: var(--color-fg-muted); }
         <option value="Lavere">Lavere</option>
       </select>
     </label>
+    <label class="sm-f">Sub-brand
+      <select class="ad-subsel" aria-label="Sub-brand"><option value="all">Semua sub-brand</option></select>
+    </label>
     <label class="sm-f">Akun iklan
       <select class="ad-acc" aria-label="Akun iklan"><option value="all">Semua akun iklan</option></select>
     </label>
@@ -242,11 +254,16 @@ a.sm-entry-item:hover { border-color: var(--color-fg-muted); }
 
   <section class="sm-section" id="meta">
     <h2 class="sm-h2">Meta Ads<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Iklan Facebook &amp; Instagram dari akun iklan LIT GROUP EVER, RUHEE, dan LAVERE. Angka adalah total harian pada periode terpilih, dibandingkan dengan periode sebelumnya yang memiliki durasi sama. Status mengikuti status campaign saat ini di Meta Ads Manager.">!</button> <span class="sm-sub ad-scope"></span></h2>
-    <p class="sm-note">Total metrik pada periode terpilih beserta perubahan terhadap periode sebelumnya.</p>
+    <div class="sm-ctl ad-typebar" role="group" aria-label="Tipe campaign">
+      <button type="button" class="sm-btn ad-type" data-type="all">Semua campaign</button>
+      <button type="button" class="sm-btn ad-type" data-type="Conversion">Conversion</button>
+      <button type="button" class="sm-btn ad-type" data-type="Awareness">Awareness</button>
+    </div>
+    <p class="sm-note ad-typehint">Total metrik pada periode terpilih beserta perubahan terhadap periode sebelumnya.</p>
     <div class="sm-grid" id="meta-kpi"></div>
 
     <div class="sm-section" id="akun">
-      <h2 class="sm-h2">Ringkasan per Akun Iklan<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Satu baris per akun iklan Meta. Status campaign menghitung campaign yang tayang pada periode terpilih: aktif atau sedang dijeda. Pilih baris untuk memfilter seluruh halaman ke akun tersebut.">!</button></h2>
+      <h2 class="sm-h2">Ringkasan per Akun Iklan<button type="button" class="sm-info" aria-label="Cara hitung" data-info="Satu baris per akun iklan Meta, dengan rincian per sub-brand di bawahnya: Ever (Ever House, Everlash, Evernails, Everspmu, Everbody, Everwax) dan Lavere (Academy, Product). Ruhee hanya memiliki satu akun iklan, sehingga tidak dirinci. Sub-brand ditentukan dari awal nama campaign. Status campaign menghitung campaign yang tayang pada periode terpilih: aktif atau sedang dijeda. Pilih baris akun untuk memfilter ke akun tersebut, atau baris sub-brand untuk memfilter ke sub-brand tersebut.">!</button></h2>
       <p class="sm-note">Pilih baris untuk melihat campaign dan konten iklan akun tersebut.</p>
       <div class="sm-card"><div class="sm-tablewrap"><table class="sm-table sm-click" id="tbl-akun"></table></div></div>
     </div>
@@ -314,6 +331,7 @@ const F = {
   rp: (v) => (ok(v) ? 'Rp' + nf.format(v) : '—'),
   pct: (v) => (ok(v) ? pf.format(v) : '—'),
   num: (v) => (ok(v) ? nf2.format(v) : '—'),
+  roi: (v) => (ok(v) ? nf2.format(v) + 'x' : '—'),
 };
 const toD = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z');
 const ymd = (d) => d.toISOString().slice(0, 10);
@@ -326,6 +344,42 @@ const safeUrl = (u) => (/^https:\/\//.test(String(u || '')) ? String(u) : '');
 /* ---------- brand & labels ---------- */
 const brandOf = (acc) => { const a = String(acc || '').toUpperCase(); if (a.includes('LAVERE')) return 'Lavere'; if (a.includes('RUHEE')) return 'Ruhee'; if (a.includes('EVER')) return 'Ever'; return 'Lainnya'; };
 const accName = (a) => String(a || '').replace(/\*+$/, '').trim();
+/* Sub-brand dari nama campaign (sama dengan dashboard Ads Performance sebelumnya, Lavere dibagi Academy & Product) */
+const SUBS = { Ever: ['Ever House', 'Everlash', 'Evernails', 'Everspmu', 'Everbody', 'Everwax'], Ruhee: ['Ruhee'], Lavere: ['Lavere Academy', 'Lavere Product'] };
+const SUB_KEYS = [['EVERBODY', 'Everbody'], ['EVERSPMU', 'Everspmu'], ['EVERLASH', 'Everlash'], ['EVERWAX', 'Everwax'], ['EVERNAILS', 'Evernails']];
+const subOf = (name, acc) => {
+  const b = brandOf(acc), n = String(name || '').toUpperCase().trim();
+  if (b === 'Ruhee') return 'Ruhee';
+  if (b === 'Lavere') return /^PRODUCT\b/.test(n) || (!/^ACADEMY\b/.test(n) && /\bPRODUCT\b/.test(n)) ? 'Lavere Product' : 'Lavere Academy';
+  if (b === 'Ever') {
+    if (n.startsWith('EVER HOUSE')) return 'Ever House';
+    for (const [k, v] of SUB_KEYS) if (n.startsWith(k)) return v;
+    for (const [k, v] of SUB_KEYS) if (n.replace(/\s+/g, '').includes(k)) return v;
+    return 'Ever House';
+  }
+  return 'Lainnya';
+};
+const brandOfSub = (sub) => (sub === 'Ruhee' ? 'Ruhee' : sub.startsWith('Lavere') ? 'Lavere' : sub === 'Lainnya' ? 'Lainnya' : 'Ever');
+/* Tipe campaign (sama dengan dashboard sebelumnya): nama memuat "Conversion" → Conversion; memuat "Awar…" atau objective Traffic/Awareness → Awareness; selain itu Conversion */
+const typeOfCamp = (c) => (/conversion/i.test(c.n || '') ? 'Conversion' : /awar/i.test(c.n || '') || /OUTCOME_(TRAFFIC|AWARENESS)/.test(c.o || '') ? 'Awareness' : 'Conversion');
+const CODE_RX = /\bAd(?:\s*-\s*|\s+)([A-Z0-9&]{2,})/g;
+const codesIn = (t) => [...String(t || '').matchAll(CODE_RX)].map((m) => 'Ad-' + m[1].toUpperCase());
+const subFromCC = (section, label) => {
+  const sec = String(section || '').toUpperCase(), lab = String(label || '').toUpperCase(), both = (sec + ' ' + lab).replace(/\s+/g, '');
+  if (sec.includes('LAVERE') || lab.includes('LAVERE')) return sec.includes('PRODUCT') ? 'Lavere Product' : 'Lavere Academy';
+  if (sec.includes('RUHEE') || lab.includes('RUHEE')) return 'Ruhee';
+  for (const [k, v] of SUB_KEYS) if (both.includes(k)) return v;
+  return 'Ever House';
+};
+/* Target KPI (sama dengan dashboard Ads Performance sebelumnya) */
+const KPI_T = {
+  ctr: { ok: (v) => v >= 0.018, t: 'Target ≥ 1,80%' },
+  cpm: { ok: (v) => v < 65000, t: 'Target < Rp65.000' },
+  freq: { ok: (v) => v <= 2.32, t: 'Target ≤ 2,32' },
+  cpl: { ok: (v) => v < 50000, t: 'Target < Rp50.000' },
+  roi: { ok: (v) => v >= 1, t: 'Target ≥ 1,00x' },
+};
+const kpiClass = (k, v) => (KPI_T[k] && ok(v) ? (KPI_T[k].ok(v) ? 'is-good' : 'is-bad') : '');
 const BCOLOR = { Ever: '#c4683f', Ruhee: '#3f7fb5', Lavere: '#5b9e6c', Lainnya: '#7a7a7a' };
 const OBJ = { OUTCOME_TRAFFIC: 'Traffic', OUTCOME_ENGAGEMENT: 'Engagement', OUTCOME_LEADS: 'Leads', OUTCOME_SALES: 'Sales', OUTCOME_AWARENESS: 'Awareness', OUTCOME_APP_PROMOTION: 'App Promotion' };
 const OBJ_GOAL = { Traffic: 'Mengarahkan audiens ke profil atau website', Engagement: 'Memulai percakapan dan interaksi', Leads: 'Mendapatkan calon pelanggan dan booking', Sales: 'Mendorong pembelian', Awareness: 'Menjangkau audiens seluas mungkin', 'App Promotion': 'Mendorong instalasi aplikasi' };
@@ -339,9 +393,9 @@ const CTA = { WHATSAPP_MESSAGE: 'Send WhatsApp', INSTAGRAM_MESSAGE: 'Send Messag
 /* ---------- state ---------- */
 const root = document.querySelector('.sm');
 const $ = (s) => root.querySelector(s);
-const S = { plat: 'all', brand: 'all', acc: 'all', status: 'all', start: '', end: '', camp: null, chip: 'all', adsort: 'spend', limit: 24,
+const S = { plat: 'all', brand: 'all', sub: 'all', type: 'all', acc: 'all', status: 'all', start: '', end: '', camp: null, chip: 'all', adsort: 'spend', limit: 24,
   campSort: { k: 'spend', d: -1 }, accSort: { k: 'spend', d: -1 }, gSort: { k: 'cost', d: -1 } };
-const D = { mc: null, ma: null, g: null, meta: null, err: {} };
+const D = { mc: null, ma: null, g: null, meta: null, reach: null, cc: null, err: {} };
 const setDefaults = () => { const e = yesterday(); S.end = e; S.start = addDays(e, -29); };
 setDefaults();
 const prevRange = () => { const len = dayCount(S.start, S.end); const pe = addDays(S.start, -1); return [addDays(pe, -(len - 1)), pe]; };
@@ -349,15 +403,66 @@ const prevRange = () => { const len = dayCount(S.start, S.end); const pe = addDa
 /* ---------- aggregation ---------- */
 const campOf = (id) => (D.mc && D.mc.campaigns[id]) || { n: id, a: '', s: '', o: '' };
 const metaMatch = (c) => (S.brand === 'all' || brandOf(c.a) === S.brand)
+  && (S.sub === 'all' || subOf(c.n, c.a) === S.sub)
+  && (S.type === 'all' || typeOfCamp(c) === S.type)
   && (S.acc === 'all' || S.acc === 'm:' + accName(c.a))
   && (S.status === 'all' || (S.status === 'on') === isOn(c.s));
 const metaRows = (a, b) => (D.mc ? D.mc.rows.filter((r) => r[0] >= a && r[0] <= b && metaMatch(campOf(r[1]))) : []);
 const sumMeta = (rows) => rows.reduce((t, r) => { t.spend += r[2]; t.impr += r[3]; t.reach += r[4]; t.clicks += r[5]; t.pv += r[6]; t.msg += r[7]; return t; },
   { spend: 0, impr: 0, reach: 0, clicks: 0, pv: 0, msg: 0 });
 const deriveMeta = (t) => ({ ...t, ctr: div(t.clicks, t.impr), cpm: t.impr ? (t.spend / t.impr) * 1000 : null, freq: div(t.impr, t.reach), cpl: div(t.spend, t.msg), cpc: div(t.spend, t.clicks) });
+/* Reach per periode: rentang umum memakai reach campaign untuk seluruh periode (cara Ads Manager);
+   rentang lain memakai jumlah reach harian (perkiraan). */
+const reachWin = (a, b) => (D.reach && D.reach.windows ? D.reach.windows[a + '|' + b] : null);
+const metaTotals = (rows, a, b) => {
+  const t = sumMeta(rows), w = reachWin(a, b);
+  t.exact = false;
+  if (w) {
+    const ids = [...new Set(rows.filter((r) => r[3] > 0).map((r) => r[1]))];
+    if (ids.every((id) => id in w)) { t.reach = ids.reduce((s, id) => s + (w[id] || 0), 0); t.exact = true; }
+  }
+  const d = deriveMeta(t);
+  d.cpv = div(t.spend, t.pv);
+  d.convSpend = rows.reduce((s, r) => s + (typeOfCamp(campOf(r[1])) === 'Conversion' ? r[2] : 0), 0);
+  return d;
+};
+/* Sheet CC: leads, appointment & revenue per kode iklan per minggu. Satu minggu dihitung penuh bila ada harinya di periode. */
+let codeMap = null;
+const campByCode = () => {
+  if (codeMap || !D.mc) return codeMap || new Map();
+  codeMap = new Map();
+  for (const [id, c] of Object.entries(D.mc.campaigns)) for (const k of codesIn(c.n)) if (!codeMap.has(k)) codeMap.set(k, id);
+  return codeMap;
+};
+const ccFor = (a, b) => {
+  const out = { byCamp: new Map(), unmatched: [], weeks: null };
+  if (!D.cc) return out;
+  const cm = campByCode();
+  let first = null, last = null;
+  for (const r of D.cc.rows) {
+    const [ds, de, code, section, label, L, A, R] = r;
+    if (ds > b || de < a) continue;
+    if (L || A || R) { if (!first || ds < first) first = ds; if (!last || de > last) last = de; }
+    const cid = cm.get(code);
+    if (cid) { const t = out.byCamp.get(cid) || { leads: 0, appts: 0, revenue: 0 }; t.leads += L; t.appts += A; t.revenue += R; out.byCamp.set(cid, t); }
+    else out.unmatched.push({ code, sub: subFromCC(section, label), leads: L, appts: A, revenue: R });
+  }
+  out.weeks = first ? [first, last] : null;
+  return out;
+};
+const ccMetrics = (t, spend) => (!D.cc ? { crm_leads: null, appts: null, conv_rate: null, revenue: null, roi: null } : { crm_leads: t.leads, appts: t.appts, conv_rate: div(t.appts, t.leads), revenue: t.revenue, roi: t.revenue && spend ? t.revenue / spend : null });
+/* Total CC untuk sekumpulan campaign; baris sheet tanpa campaign (kodenya tidak ada di nama campaign) ikut dihitung per sub-brand
+   selama filter tidak mempersempit ke status, akun Google, campaign tertentu, atau tipe Awareness. */
+const ccTotal = (cc, campIds, subPick) => {
+  const t = { leads: 0, appts: 0, revenue: 0 };
+  for (const id of campIds) { const x = cc.byCamp.get(id); if (x) { t.leads += x.leads; t.appts += x.appts; t.revenue += x.revenue; } }
+  if (subPick && S.status === 'all' && S.type !== 'Awareness' && !S.camp) for (const u of cc.unmatched) if (subPick(u.sub)) { t.leads += u.leads; t.appts += u.appts; t.revenue += u.revenue; }
+  return t;
+};
 const groupMeta = (rows, keyFn) => { const m = new Map(); for (const r of rows) { const k = keyFn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
 
-const gMatch = (r) => (S.brand === 'all' || brandOf(r[1]) === S.brand) && (S.acc === 'all' || S.acc === 'g:' + accName(r[1]))
+const gSub = (r) => (brandOf(r[1]) === 'Ever' ? (/EVERBODY/i.test(r[2]) ? 'Everbody' : /EVERLASH/i.test(r[2]) ? 'Everlash' : /EVERNAILS/i.test(r[2]) ? 'Evernails' : /EVERSPMU/i.test(r[2]) ? 'Everspmu' : 'Ever House') : brandOf(r[1]) === 'Ruhee' ? 'Ruhee' : brandOf(r[1]) === 'Lavere' ? 'Lavere Academy' : 'Lainnya');
+const gMatch = (r) => (S.brand === 'all' || brandOf(r[1]) === S.brand) && (S.sub === 'all' || gSub(r) === S.sub) && (S.acc === 'all' || S.acc === 'g:' + accName(r[1]))
   && (S.status === 'all' || (S.status === 'on') === isOn(r[3]));
 const gRows = (a, b) => (D.g ? D.g.rows.filter((r) => r[0] >= a && r[0] <= b && gMatch(r)) : []);
 const sumG = (rows) => rows.reduce((t, r) => { t.cost += r[5]; t.impr += r[6]; t.clicks += r[7]; t.conv += r[8]; return t; }, { cost: 0, impr: 0, clicks: 0, conv: 0 });
@@ -367,15 +472,28 @@ const deriveG = (t) => ({ ...t, ctr: div(t.clicks, t.impr), cpc: div(t.cost, t.c
 const META_KPI = [
   { k: 'spend', l: 'Budget Spent', f: 'rp', dir: 0, i: 'Total biaya iklan yang terpakai pada periode terpilih, dijumlahkan dari data harian Meta Ads.' },
   { k: 'impr', l: 'Impressions', f: 'int', dir: 1, i: 'Jumlah iklan tampil di layar. Satu orang dapat melihat iklan lebih dari sekali.' },
-  { k: 'reach', l: 'Reach', f: 'int', dir: 1, i: 'Jumlah akun yang melihat iklan, dijumlahkan dari reach harian setiap campaign. Karena orang yang sama dapat terhitung di beberapa hari atau campaign, angka ini adalah perkiraan dan bisa lebih tinggi dari reach unik di Ads Manager.' },
+  { k: 'reach', l: 'Reach', f: 'int', dir: 1, i: 'Jumlah akun yang melihat iklan. Untuk periode 7, 14, atau 30 hari terakhir dan per bulan kalender, angka ini adalah reach setiap campaign selama seluruh periode (sama dengan Ads Manager), dijumlahkan antar campaign. Untuk periode lain ditandai ≈, yaitu perkiraan dari reach harian yang bisa lebih tinggi dari reach unik.' },
   { k: 'clicks', l: 'Clicks', f: 'int', dir: 1, i: 'Jumlah semua klik pada iklan (all clicks), termasuk klik ke profil, link, dan tombol.' },
-  { k: 'ctr', l: 'CTR', f: 'pct', dir: 1, pp: true, i: 'Click-through rate = clicks ÷ impressions × 100%. Semakin tinggi, semakin menarik iklan bagi audiens.' },
-  { k: 'cpm', l: 'CPM', f: 'rp', dir: -1, i: 'Cost per mille = budget spent ÷ impressions × 1.000. Biaya untuk 1.000 tayangan; semakin rendah semakin efisien.' },
-  { k: 'freq', l: 'Frequency', f: 'num', dir: 0, i: 'Rata-rata berapa kali satu orang melihat iklan = impressions ÷ reach. Di atas 3–4 dalam waktu singkat dapat menandakan audiens mulai jenuh. Perkiraan, mengikuti cara hitung reach di atas.' },
+  { k: 'ctr', l: 'CTR', f: 'pct', dir: 1, pp: true, i: 'Click-through rate = clicks ÷ impressions × 100%. Semakin tinggi, semakin menarik iklan bagi audiens. Target minimal 1,80%.' },
+  { k: 'cpm', l: 'CPM', f: 'rp', dir: -1, i: 'Cost per mille = budget spent ÷ impressions × 1.000. Biaya untuk 1.000 tayangan; semakin rendah semakin efisien. Target di bawah Rp65.000.' },
+  { k: 'freq', l: 'Frequency', f: 'num', dir: -1, i: 'Rata-rata berapa kali satu orang melihat iklan = impressions ÷ reach. Target maksimal 2,32: di atas itu audiens mulai jenuh dan biaya cenderung naik, tanda perlu materi iklan atau audiens baru. Tanda ≈ berarti perkiraan (lihat keterangan Reach).' },
   { k: 'msg', l: 'Leads (Messaging)', f: 'int', dir: 1, i: 'Jumlah percakapan WhatsApp, Instagram DM, atau Messenger yang dimulai dari iklan (kolom Messaging pada report Meta).' },
-  { k: 'cpl', l: 'Cost per Lead', f: 'rp', dir: -1, i: 'Budget spent ÷ leads (messaging). Biaya rata-rata untuk mendapatkan satu percakapan; semakin rendah semakin efisien.' },
-  { k: 'pv', l: 'Profile Visits', f: 'int', dir: 1, i: 'Jumlah kunjungan ke profil Instagram yang berasal dari iklan.' },
+  { k: 'cpl', l: 'Cost per Lead', f: 'rp', dir: -1, i: 'Budget spent ÷ leads (messaging). Biaya rata-rata untuk mendapatkan satu percakapan; semakin rendah semakin efisien. Target di bawah Rp50.000.' },
+  { k: 'pv', l: 'Profile Visits', f: 'int', dir: 1, i: 'Jumlah kunjungan ke profil Instagram yang berasal dari iklan. Metrik utama campaign Awareness.' },
+  { k: 'cpv', l: 'Cost per Visit', f: 'rp', dir: -1, i: 'Budget spent ÷ profile visits. Biaya rata-rata untuk satu kunjungan ke profil Instagram; semakin rendah semakin efisien.' },
 ];
+const CC_KPI = [
+  { k: 'crm_leads', l: 'Leads (CC)', f: 'int', nd: 1, i: 'Jumlah leads yang dicatat tim CC di Sheet "CC - Leads Convertions by Ads". Bisa berbeda dari Leads (Messaging) karena dihitung manual per chat.' },
+  { k: 'appts', l: 'Convert / Appointment', f: 'int', nd: 1, i: 'Jumlah leads yang benar-benar booking atau datang (appointment), dari Sheet CC.' },
+  { k: 'conv_rate', l: 'Conversion Rate', f: 'pct', nd: 1, i: 'Persentase leads yang menjadi appointment = appointment ÷ leads (CC) × 100%. Semakin tinggi, semakin efektif iklan dan tim CC menutup penjualan.' },
+  { k: 'revenue', l: 'Revenue', f: 'rp', nd: 1, i: 'Total pendapatan dari client yang datang lewat iklan, dari kolom Revenue per minggu di Sheet CC.' },
+  { k: 'roi', l: 'ROI', f: 'roi', nd: 1, i: 'Berapa kali lipat revenue dibanding biaya iklan = revenue ÷ budget spent campaign Conversion. 12,50x berarti setiap Rp1 biaya iklan menghasilkan Rp12,50 revenue. Target minimal 1,00x.' },
+];
+const TYPE_HINT = {
+  all: 'Total metrik pada periode terpilih beserta perubahan terhadap periode sebelumnya.',
+  Conversion: 'Campaign Conversion bertujuan mendapatkan calon customer yang menghubungi (chat WhatsApp/DM). Fokus metrik: CPM, Frequency, CTR, Leads, Cost per Lead, Appointment, Revenue, ROI.',
+  Awareness: 'Campaign Awareness bertujuan memperkenalkan brand ke sebanyak mungkin orang dan mendorong kunjungan ke profil Instagram. Fokus metrik: Impressions, Reach, CTR, Profile Visits, Cost per Visit.',
+};
 const G_KPI = [
   { k: 'cost', l: 'Cost', f: 'rp', dir: 0, i: 'Total biaya Google Ads pada periode terpilih.' },
   { k: 'impr', l: 'Impressions', f: 'int', dir: 1, i: 'Jumlah iklan Google tampil (Search, Maps, YouTube, dan lainnya).' },
@@ -390,14 +508,17 @@ function renderKpis(box, cfgs, cur, prev, status) {
   for (const c of cfgs) {
     const card = el('div', 'sm-card');
     const lab = el('div', 'sm-kpi-label', c.l);
-    const ib = el('button', 'sm-info', '!'); ib.type = 'button'; ib.setAttribute('aria-label', 'Cara hitung'); ib.dataset.info = c.i; lab.append(ib);
+    const ib = el('button', 'sm-info', '!'); ib.type = 'button'; ib.setAttribute('aria-label', 'Cara hitung'); ib.dataset.info = c.i + (cur && cur.notes && cur.notes[c.k] ? ' ' + cur.notes[c.k] : ''); lab.append(ib);
     const val = el('div', 'sm-kpi-val');
     const chg = el('div', 'sm-kpi-chg');
+    let tgt = null;
     if (status) { val.append(status); }
     else {
-      val.textContent = F[c.f](cur[c.k]);
-      const a = cur[c.k], b = prev[c.k];
-      if (ok(a) && ok(b) && b !== 0) {
+      if ((c.k === 'reach' || c.k === 'freq') && cur.exact === false && ok(cur[c.k])) val.append(el('span', 'ad-approx', '≈'));
+      val.append(document.createTextNode(F[c.f](cur[c.k])));
+      if (KPI_T[c.k]) { const v = cur[c.k], cls = kpiClass(c.k, v); tgt = el('div', 'ad-target ' + (cls || 'is-none'), (cls === 'is-good' ? '✓ ' : cls === 'is-bad' ? '✕ ' : '') + KPI_T[c.k].t); }
+      const a = cur[c.k], b = prev ? prev[c.k] : null;
+      if (!c.nd && ok(a) && ok(b) && b !== 0) {
         const span = el('span');
         if (c.pp) span.textContent = (a - b >= 0 ? '+' : '') + nf2.format((a - b) * 100) + ' pp';
         else span.textContent = cf.format((a - b) / Math.abs(b));
@@ -407,6 +528,7 @@ function renderKpis(box, cfgs, cur, prev, status) {
       }
     }
     card.append(lab, val, chg);
+    if (tgt) card.append(tgt);
     box.append(card);
   }
 }
@@ -430,21 +552,24 @@ function table(tbl, cols, rows, sort, onSort, keyOf, onRow, selKey) {
     tr.append(th);
   }
   const tb = tbl.createTBody();
-  const sorted = rows.slice().sort((a, b) => {
+  const cmp = (a, b) => {
     const x = a[sort.k], y = b[sort.k];
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.d;
-  });
+  };
+  const tops = rows.filter((r) => !r.parent).sort(cmp);
+  const sorted = tops.flatMap((t) => [t, ...rows.filter((r) => r.parent === t.key).sort(cmp)]);
   if (!sorted.length) { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.className = 'sm-empty sm-note'; td.textContent = 'Belum ada data untuk filter yang dipilih.'; return; }
   for (const r of sorted) {
     const row = tb.insertRow();
     if (keyOf) { row.dataset.key = keyOf(r); if (selKey && keyOf(r) === selKey) row.classList.add('sm-sel'); }
+    if (r.parent) row.classList.add('ad-child');
     if (onRow) row.addEventListener('click', () => onRow(r));
     for (const c of cols) {
       const td = row.insertCell();
       if (c.hn) td.classList.add('sm-hn');
       if (c.render) td.append(c.render(r));
-      else { td.textContent = F[c.f || 'int'](r[c.k]); if (c.num) td.classList.add('num'); }
+      else { td.textContent = (c.approx && r.exact === false && ok(r[c.k]) ? '≈ ' : '') + F[c.f || 'int'](r[c.k]); if (c.num) td.classList.add('num'); const kc = kpiClass(c.k, r[c.k]); if (kc && c.kpi !== false) td.classList.add(kc); }
       if (c.num && !td.classList.contains('num')) td.classList.add('num');
       if (c.wrap) td.classList.add('ad-wrap');
     }
@@ -457,12 +582,15 @@ const brandCell = (brand, sub) => { const f = document.createDocumentFragment();
 const platSel = $('.ad-plat'), brandSel = $('.ad-brand'), accSel = $('.ad-acc'), statusSel = $('.ad-status');
 const startIn = $('.ad-start'), endIn = $('.ad-end'), sortSel = $('.ad-sort'), moreBtn = $('.ad-more'), campClear = $('.ad-campclear');
 platSel.addEventListener('change', () => { S.plat = platSel.value; S.acc = 'all'; S.camp = null; render(); });
-brandSel.addEventListener('change', () => { S.brand = brandSel.value; S.acc = 'all'; S.camp = null; render(); });
+brandSel.addEventListener('change', () => { S.brand = brandSel.value; S.sub = 'all'; S.acc = 'all'; S.camp = null; render(); });
+const subSel = $('.ad-subsel');
+subSel.addEventListener('change', () => { S.sub = subSel.value || 'all'; if (S.sub !== 'all') S.brand = brandOfSub(S.sub); S.acc = 'all'; S.camp = null; render(); });
+root.querySelectorAll('.ad-type').forEach((b) => b.addEventListener('click', () => { S.type = b.dataset.type; S.camp = null; S.limit = 24; render(); }));
 accSel.addEventListener('change', () => { S.acc = accSel.value; S.camp = null; render(); });
 statusSel.addEventListener('change', () => { S.status = statusSel.value; S.camp = null; render(); });
 const onDate = () => { const a = startIn.value, b = endIn.value; if (!a || !b || a > b || !startIn.validity.valid || !endIn.validity.valid) return; S.start = a; S.end = b; S.limit = 24; render(); };
 startIn.addEventListener('change', onDate); endIn.addEventListener('change', onDate);
-$('.sm-reset').addEventListener('click', () => { Object.assign(S, { plat: 'all', brand: 'all', acc: 'all', status: 'all', camp: null, chip: 'all', adsort: 'spend', limit: 24 }); setDefaults(); render(); });
+$('.sm-reset').addEventListener('click', () => { Object.assign(S, { plat: 'all', brand: 'all', sub: 'all', type: 'all', acc: 'all', status: 'all', camp: null, chip: 'all', adsort: 'spend', limit: 24 }); setDefaults(); render(); });
 root.querySelectorAll('.ad-chip').forEach((b) => b.addEventListener('click', () => { S.chip = b.dataset.chip; S.limit = 24; render(); }));
 sortSel.addEventListener('change', () => { S.adsort = sortSel.value; S.limit = 24; render(); });
 moreBtn.addEventListener('click', () => { S.limit += 24; render(); });
@@ -527,6 +655,14 @@ function adCard(a) {
 let lastCtx = null;
 function render() {
   platSel.value = S.plat; brandSel.value = S.brand; statusSel.value = S.status; sortSel.value = S.adsort;
+  const subOpts = [new Option('Semua sub-brand', 'all')];
+  for (const [b, list] of Object.entries(SUBS)) {
+    if (S.brand !== 'all' && S.brand !== b) continue;
+    const og = el('optgroup'); og.label = b; list.forEach((x) => og.append(new Option(x, x))); subOpts.push(og);
+  }
+  subSel.replaceChildren(...subOpts); subSel.value = S.sub;
+  root.querySelectorAll('.ad-type').forEach((b) => b.setAttribute('aria-pressed', String(S.type === b.dataset.type)));
+  $('.ad-typehint').textContent = TYPE_HINT[S.type];
   if (document.activeElement !== startIn && document.activeElement !== endIn) { startIn.value = S.start; endIn.value = S.end; }
   // account options
   const opts = [new Option('Semua akun iklan', 'all')];
@@ -548,7 +684,7 @@ function render() {
   document.getElementById('google').hidden = !showG;
   const [ps, pe] = prevRange();
   const periodTxt = dfY.format(toD(S.start)) + ' – ' + dfY.format(toD(S.end));
-  const scope = S.acc !== 'all' ? S.acc.slice(2) : S.brand !== 'all' ? 'brand ' + S.brand : 'semua brand';
+  const scope = (S.acc !== 'all' ? S.acc.slice(2) : S.sub !== 'all' ? S.sub : S.brand !== 'all' ? 'brand ' + S.brand : 'semua brand') + (S.type !== 'all' ? ' · campaign ' + S.type : '');
   $('.ad-scope').textContent = '· ' + scope;
   $('.ad-gscope').textContent = '· ' + scope;
 
@@ -559,30 +695,62 @@ function render() {
   const ctx = { periodTxt, prevTxt: dfY.format(toD(ps)) + ' – ' + dfY.format(toD(pe)) };
   if (showMeta) {
     const cur = metaRows(S.start, S.end), prev = metaRows(ps, pe);
-    const tc = deriveMeta(sumMeta(cur)), tp = deriveMeta(sumMeta(prev));
-    renderKpis(document.getElementById('meta-kpi'), META_KPI, tc, tp, D.mc ? null : fail('mc'));
-    ctx.meta = tc;
+    const tc = metaTotals(cur, S.start, S.end), tp = metaTotals(prev, ps, pe);
+    const cc = ccFor(S.start, S.end);
+    const subPick = (sub) => (S.brand === 'all' || brandOfSub(sub) === S.brand) && (S.sub === 'all' || sub === S.sub)
+      && (S.acc === 'all' || (S.acc.startsWith('m:') && brandOf(S.acc) === brandOfSub(sub)));
+    const curIds = [...new Set(cur.map((r) => r[1]))];
+    Object.assign(tc, ccMetrics(ccTotal(cc, curIds, subPick), tc.convSpend));
+    const showCC = S.type !== 'Awareness';
+    const unm = [...new Set(cc.unmatched.filter((u) => (u.leads || u.appts || u.revenue) && subPick(u.sub)).map((u) => u.code))];
+    const wk = cc.weeks ? ' Data sheet CC yang terhitung: minggu ' + dfY.format(toD(cc.weeks[0])) + ' – ' + dfY.format(toD(cc.weeks[1])) + '; satu minggu dihitung penuh bila ada harinya di periode terpilih.' : '';
+    const um = unm.length ? ' Kode di sheet yang belum ada di nama campaign Meta (dihitung di total brand/sub-brand, tidak di tabel campaign): ' + unm.join(', ') + '.' : '';
+    tc.notes = { crm_leads: wk + um, appts: wk + um, revenue: wk + um, roi: ' Budget spent yang dipakai = campaign Conversion sesuai filter (' + F.rp(tc.convSpend) + ').' + wk };
+    const cards = showCC ? META_KPI.concat(CC_KPI) : META_KPI.filter((c) => c.k !== 'msg' && c.k !== 'cpl');
+    renderKpis(document.getElementById('meta-kpi'), cards, tc, tp, D.mc ? null : fail('mc'));
+    if (showCC && !D.cc) document.querySelectorAll('#meta-kpi .sm-card').forEach((c, i) => { if (i >= META_KPI.length && D.mc) { const v = c.querySelector('.sm-kpi-val'); v.replaceChildren(fail('cc')); const t = c.querySelector('.ad-target'); if (t) t.remove(); } });
+    ctx.meta = tc; ctx.cc = cc;
     if (D.mc) take.push('Meta Ads: budget spent ' + F.rp(tc.spend) + ', ' + F.int(tc.msg) + ' leads (messaging), cost per lead ' + F.rp(tc.cpl) + '.');
     // accounts
     const byAcc = groupMeta(cur, (r) => accName(campOf(r[1]).a));
-    const accRows = [...byAcc].map(([name, rows]) => {
-      const t = deriveMeta(sumMeta(rows)); const ids = [...new Set(rows.map((r) => r[1]))];
+    const mkRow = (key, name, rows, pick, extra) => {
+      const t = metaTotals(rows, S.start, S.end); const ids = [...new Set(rows.map((r) => r[1]))];
       const on = ids.filter((id) => isOn(campOf(id).s)).length;
-      return { key: name, name, brand: brandOf(name), on, off: ids.length - on, ...t };
-    });
+      return { key, name, on, off: ids.length - on, ...t, ...ccMetrics(ccTotal(cc, ids, pick), t.convSpend), ...extra };
+    };
+    const accRows = [];
+    for (const [name, rows] of byAcc) {
+      const brand = brandOf(name);
+      accRows.push(mkRow(name, name, rows, (sub) => brandOfSub(sub) === brand && subPick(sub), { brand }));
+      if ((SUBS[brand] || []).length > 1) {
+        const bySub = groupMeta(rows, (r) => { const c = campOf(r[1]); return subOf(c.n, c.a); });
+        for (const [sub, srows] of bySub) accRows.push(mkRow(name + '|' + sub, name, srows, (x) => x === sub && subPick(x), { brand: sub, parent: name, sub }));
+      }
+    }
     ctx.accRows = accRows;
     table(document.getElementById('tbl-akun'), [
-      { k: 'brand', l: 'Akun iklan', render: (r) => brandCell(r.brand, r.name) },
+      { k: 'brand', l: 'Akun iklan', render: (r) => (r.parent ? brandCell('↳ ' + r.brand, 'Sub-brand') : brandCell(r.brand, r.name)) },
       { k: 'on', l: 'Status campaign', render: (r) => { const f = document.createDocumentFragment(); const a = el('span', 'ad-badge is-on', r.on + ' aktif'); const b = el('span', 'ad-badge is-off', r.off + ' dijeda'); f.append(a, document.createTextNode(' '), b); return f; }, i: 'Jumlah campaign yang tayang pada periode terpilih, dibagi menurut status saat ini.' },
       { k: 'spend', l: 'Budget Spent', f: 'rp', num: 1 },
       { k: 'impr', l: 'Impressions', f: 'int', num: 1, hn: 1 },
       { k: 'ctr', l: 'CTR', f: 'pct', num: 1 },
       { k: 'cpm', l: 'CPM', f: 'rp', num: 1, hn: 1 },
-      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1 },
+      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1, approx: 1 },
       { k: 'msg', l: 'Leads (Messaging)', f: 'int', num: 1 },
       { k: 'cpl', l: 'Cost per Lead', f: 'rp', num: 1 },
+      ...(showCC ? [
+        { k: 'crm_leads', l: 'Leads (CC)', f: 'int', num: 1, hn: 1 },
+        { k: 'appts', l: 'Appointment', f: 'int', num: 1 },
+        { k: 'conv_rate', l: 'Conv. Rate', f: 'pct', num: 1, hn: 1 },
+        { k: 'revenue', l: 'Revenue', f: 'rp', num: 1, hn: 1 },
+        { k: 'roi', l: 'ROI', f: 'roi', num: 1 },
+      ] : []),
       { k: 'pv', l: 'Profile Visits', f: 'int', num: 1, hn: 1 },
-    ], accRows, S.accSort, render, (r) => r.key, (r) => { S.acc = S.acc === 'm:' + r.name ? 'all' : 'm:' + r.name; S.camp = null; render(); }, S.acc.startsWith('m:') ? S.acc.slice(2) : null);
+    ], accRows, S.accSort, render, (r) => r.key, (r) => {
+      if (r.parent) { const same = S.sub === r.sub; S.sub = same ? 'all' : r.sub; S.brand = same ? S.brand : brandOfSub(r.sub); S.acc = 'all'; }
+      else { S.acc = S.acc === 'm:' + r.name ? 'all' : 'm:' + r.name; S.sub = 'all'; }
+      S.camp = null; render();
+    }, S.sub !== 'all' ? [...byAcc.keys()].map((n) => n + '|' + S.sub).find((k) => accRows.some((r) => r.key === k)) : S.acc.startsWith('m:') ? S.acc.slice(2) : null);
     // objectives
     const objBox = document.getElementById('obj'); objBox.replaceChildren();
     const byObj = groupMeta(cur, (r) => objName(campOf(r[1]).o));
@@ -598,19 +766,30 @@ function render() {
     }
     // campaigns
     const byCamp = groupMeta(cur, (r) => r[1]);
-    const campRows = [...byCamp].map(([id, rows]) => { const c = campOf(id); return { key: id, id, name: c.n, brand: brandOf(c.a), status: c.s, obj: objName(c.o), ...deriveMeta(sumMeta(rows)) }; });
+    const campRows = [...byCamp].map(([id, rows]) => {
+      const c = campOf(id), t = metaTotals(rows, S.start, S.end), x = cc.byCamp.get(id);
+      return { key: id, id, name: c.n, brand: brandOf(c.a), sub: subOf(c.n, c.a), type: typeOfCamp(c), status: c.s, obj: objName(c.o), ...t, ...(x ? ccMetrics(x, t.spend) : { crm_leads: null, appts: null, conv_rate: null, revenue: null, roi: null }) };
+    });
     ctx.campRows = campRows;
     table(document.getElementById('tbl-camp'), [
       { k: 'status', l: 'Status', render: (r) => badge(r.status) },
-      { k: 'name', l: 'Campaign', wrap: 1, render: (r) => brandCell(r.name, r.brand + ' · ' + r.obj) },
+      { k: 'name', l: 'Campaign', wrap: 1, render: (r) => brandCell(r.name, r.sub + ' · ' + r.type + ' · ' + r.obj) },
       { k: 'spend', l: 'Budget Spent', f: 'rp', num: 1 },
       { k: 'impr', l: 'Impressions', f: 'int', num: 1, hn: 1 },
       { k: 'ctr', l: 'CTR', f: 'pct', num: 1, hn: 1 },
       { k: 'cpm', l: 'CPM', f: 'rp', num: 1, hn: 1 },
-      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1 },
+      { k: 'freq', l: 'Frequency', f: 'num', num: 1, hn: 1, approx: 1 },
       { k: 'msg', l: 'Leads (Messaging)', f: 'int', num: 1 },
       { k: 'cpl', l: 'Cost per Lead', f: 'rp', num: 1 },
+      ...(showCC ? [
+        { k: 'crm_leads', l: 'Leads (CC)', f: 'int', num: 1, hn: 1, i: 'Dari Sheet CC, dicocokkan lewat kode iklan (mis. Ad-BFT) yang ada di nama campaign. Campaign tanpa kode di namanya tampil —.' },
+        { k: 'appts', l: 'Appointment', f: 'int', num: 1 },
+        { k: 'conv_rate', l: 'Conv. Rate', f: 'pct', num: 1, hn: 1 },
+        { k: 'revenue', l: 'Revenue', f: 'rp', num: 1, hn: 1 },
+        { k: 'roi', l: 'ROI', f: 'roi', num: 1 },
+      ] : []),
       { k: 'pv', l: 'Profile Visits', f: 'int', num: 1, hn: 1 },
+      { k: 'cpv', l: 'Cost per Visit', f: 'rp', num: 1, hn: 1 },
     ], campRows, S.campSort, render, (r) => r.key, (r) => { S.camp = S.camp === r.id ? null : r.id; S.limit = 24; render(); if (S.camp) document.getElementById('konten').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, S.camp);
 
     // content
@@ -626,6 +805,7 @@ function render() {
       return { ...a, info, ctr: div(a.clicks, a.impr), cpl: div(a.spend, a.msg) };
     }).filter((a) => { const c = campOf(a.info.c); const acc = a.info.a || c.a;
       return (S.brand === 'all' || brandOf(acc) === S.brand) && (S.acc === 'all' || S.acc === 'm:' + accName(acc))
+        && (S.sub === 'all' || subOf(c.n, acc) === S.sub) && (S.type === 'all' || typeOfCamp(c) === S.type)
         && (S.status === 'all' || (S.status === 'on') === isOn(c.s || a.info.s)) && (!S.camp || a.info.c === S.camp); });
     const nOn = ads.filter((a) => isOn(a.info.s)).length;
     root.querySelectorAll('.ad-chip').forEach((b) => { const k = b.dataset.chip; b.setAttribute('aria-pressed', String(S.chip === k)); b.textContent = (k === 'all' ? 'Semua' : k === 'on' ? 'Aktif' : 'Tidak aktif') + ' · ' + nf.format(k === 'all' ? ads.length : k === 'on' ? nOn : ads.length - nOn); });
@@ -681,18 +861,24 @@ exportBtn.addEventListener('click', async () => {
     sheets.push({ name: 'Filter', header: ['Filter', 'Pilihan'], rows: [
       ['Periode', c.periodTxt], ['Periode pembanding', c.prevTxt],
       ['Platform', platSel.options[platSel.selectedIndex].text], ['Brand', brandSel.options[brandSel.selectedIndex].text],
+      ['Sub-brand', S.sub === 'all' ? 'Semua sub-brand' : S.sub], ['Tipe campaign', S.type === 'all' ? 'Semua campaign' : S.type],
       ['Akun iklan', accSel.options[accSel.selectedIndex] ? accSel.options[accSel.selectedIndex].text : 'Semua akun iklan'],
       ['Status', statusSel.options[statusSel.selectedIndex].text], ['Campaign', S.camp ? campOf(S.camp).n : 'Semua campaign'],
       ['Diekspor', new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date())]] });
-    const T = { rp: 'int', int: 'int', pct: 'pct', num: 'num' };
+    const T = { rp: 'int', int: 'int', pct: 'pct', num: 'num', roi: 'num' };
+    const tgt = (k, v) => (KPI_T[k] ? (ok(v) ? (KPI_T[k].ok(v) ? 'Sesuai target' : 'Belum sesuai target') + ' (' + KPI_T[k].t.replace('Target ', '') + ')' : KPI_T[k].t) : '');
+    const CCH = ['Leads (CC)', 'Appointment', 'Conversion Rate', 'Revenue', 'ROI (x)'], CCT = ['int', 'int', 'pct', 'int', 'num'];
+    const ccv = (r) => [r.crm_leads, r.appts, r.conv_rate, r.revenue, ok(r.roi) ? +r.roi.toFixed(4) : null];
     if (c.meta) {
-      sheets.push({ name: 'Meta KPI', header: ['Metrik', 'Nilai'], rows: META_KPI.map((k) => [k.l, { v: ok(c.meta[k.k]) ? c.meta[k.k] : null, t: T[k.f] }]) });
-      sheets.push({ name: 'Akun Iklan Meta', header: ['Brand', 'Akun iklan', 'Campaign aktif', 'Campaign dijeda', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', 'Profile Visits'],
-        types: ['text', 'text', 'int', 'int', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', 'int'],
-        rows: c.accRows.map((r) => [r.brand, r.name, r.on, r.off, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, r.pv]) });
-      sheets.push({ name: 'Campaign Meta', header: ['Status', 'Campaign', 'Brand', 'Objective', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', 'Profile Visits'],
-        types: ['text', 'text', 'text', 'text', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', 'int'],
-        rows: c.campRows.slice().sort((a, b) => b.spend - a.spend).map((r) => [statusLabel(r.status), r.name, r.brand, r.obj, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, r.pv]) });
+      const kp = S.type === 'Awareness' ? META_KPI : META_KPI.concat(CC_KPI);
+      sheets.push({ name: 'Meta KPI', header: ['Metrik', 'Nilai', 'Target KPI'], types: ['text', 'num', 'text'],
+        rows: kp.map((k) => [k.l, { v: ok(c.meta[k.k]) ? (k.k === 'roi' ? +c.meta[k.k].toFixed(4) : c.meta[k.k]) : null, t: T[k.f] }, tgt(k.k, c.meta[k.k])]) });
+      sheets.push({ name: 'Akun Iklan Meta', header: ['Akun iklan', 'Brand / sub-brand', 'Campaign aktif', 'Campaign dijeda', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', ...CCH, 'Profile Visits'],
+        types: ['text', 'text', 'int', 'int', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', ...CCT, 'int'],
+        rows: c.accRows.map((r) => [r.name, r.parent ? r.sub : r.brand, r.on, r.off, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, ...ccv(r), r.pv]) });
+      sheets.push({ name: 'Campaign Meta', header: ['Status', 'Campaign', 'Brand', 'Sub-brand', 'Tipe', 'Objective', 'Budget Spent', 'Impressions', 'Reach', 'Clicks', 'CTR', 'CPM', 'Frequency', 'Leads (Messaging)', 'Cost per Lead', ...CCH, 'Profile Visits', 'Cost per Visit'],
+        types: ['text', 'text', 'text', 'text', 'text', 'text', 'int', 'int', 'int', 'int', 'pct', 'int', 'num', 'int', 'int', ...CCT, 'int', 'int'],
+        rows: c.campRows.slice().sort((a, b) => b.spend - a.spend).map((r) => [statusLabel(r.status), r.name, r.brand, r.sub, r.type, r.obj, r.spend, r.impr, r.reach, r.clicks, r.ctr, r.cpm, r.freq, r.msg, r.cpl, ...ccv(r), r.pv, r.cpv]) });
       sheets.push({ name: 'Konten Iklan', header: ['Status', 'Nama iklan', 'Campaign', 'Brand', 'Headline', 'Teks iklan', 'CTA', 'Budget Spent', 'Impressions', 'Clicks', 'CTR', 'Leads (Messaging)', 'Cost per Lead', 'Link gambar'],
         types: ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'int', 'int', 'pct', 'int', 'int', 'text'],
         rows: (c.ads || []).map((a) => [statusLabel(a.info.s), a.info.n, campOf(a.info.c).n, brandOf(a.info.a || campOf(a.info.c).a), a.info.t, a.info.b, CTA[a.info.cta] || titleCase(a.info.cta), a.spend, a.impr, a.clicks, a.ctr, a.msg, a.cpl, safeUrl(a.info.img)]) });
@@ -711,7 +897,9 @@ exportBtn.addEventListener('click', async () => {
 /* ---------- load ---------- */
 const load = (name) => fetch('data/' + name + '.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(name + ': ' + r.status); return r.json(); });
 render();
-Promise.allSettled([load('ads_meta_campaigns'), load('ads_meta_ads'), load('ads_google'), load('ads_meta')]).then(([mc, ma, g, meta]) => {
+Promise.allSettled([load('ads_meta_campaigns'), load('ads_meta_ads'), load('ads_google'), load('ads_meta'), load('ads_reach'), load('ads_cc')]).then(([mc, ma, g, meta, rc, cc]) => {
+  if (rc.status === 'fulfilled' && rc.value && rc.value.windows) D.reach = rc.value;
+  if (cc.status === 'fulfilled' && cc.value && cc.value.rows) D.cc = cc.value; else D.err.cc = true;
   if (mc.status === 'fulfilled' && mc.value && mc.value.rows) D.mc = mc.value; else D.err.mc = true;
   if (ma.status === 'fulfilled' && ma.value && ma.value.rows) D.ma = ma.value; else D.err.ma = true;
   if (g.status === 'fulfilled' && g.value && g.value.rows) D.g = g.value; else D.err.g = true;
