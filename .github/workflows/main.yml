@@ -2,7 +2,7 @@ name: Update data dashboard
 
 on:
   schedule:
-    - cron: "0 */3 * * *"   # setiap 3 jam (waktu UTC)
+        - cron: "17 */2 * * *"   # setiap 2 jam, di menit ke-17 (waktu UTC)
   workflow_dispatch:         # tombol "Run workflow" untuk update manual
 
 permissions:
